@@ -528,11 +528,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202611271631"></script>
-<script src="gigio.js?v=202611271631"></script>
+<script src="daten.js?v=202611300728"></script>
+<script src="gigio.js?v=202611300728"></script>
 <script>
-const VERSION = "202611271631";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.84";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202611300728";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.85";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -919,6 +919,15 @@ async function load(neuStart = false) {
     x.standortNeu?.then(weg => { if (weg && DATA === x && !ORTWAHL) load(true); });   // deutlich anderswo: mit neuem Standort laden
     clearTimeout(nochmalT); if (x.ersatz) nochmalT = setTimeout(() => { if (DATA === x && !document.hidden) load(); }, 60000);   // GeoSphere bald noch einmal versuchen
   };
+  // Beim Aktualisieren nicht kurz auf die Vorab-Vorhersage fuer Wien springen, wenn schon eine genaue fuer hier zu sehen ist:
+  // die bleibt stehen ("wird aktualisiert"), bis die neue genaue da ist. Sonst wuerden Werte und Himmel hin und her springen.
+  if (neu && neu.genau && DATA && !DATA.vorlaeufig && !WECHSEL && Date.now() - new Date(DATA.stand) < 60 * 60000) {
+    neu.genau.then(g => {
+      if (nr !== ladeNr) return;
+      laedt = false; DATA = g || Object.assign(neu, { ersatz: "wien" }); zuletzt = Date.now(); merke(); nachher(DATA); render();
+    });
+    render(); return;
+  }
   if (neu) {
     DATA = neu; zuletzt = Date.now(); merke(); fertigGeladen(); nachher(neu);
     neu.genau?.then(g => {                              // genaue Vorhersage fuer den Standort ist da
