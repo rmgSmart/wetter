@@ -89,6 +89,7 @@ const Wetter = (() => {
     const kernP = hole(`${GEO}/nwp-v2-1h-1km?${ll}&parameters=2t,tp,tcc,sy,10fg,10u,10v,2r`, ms, 0, max).catch(() => null);
     const extraP = hole(`${GEO}/nwp-v2-1h-1km?${ll}&parameters=sund,sf,pt,snowlmt,msl,ssrd,cape`, ms, 0, max).catch(() => null);
     const kern = await kernP;
+    if (!(kern?.timestamps?.length && kern.features?.[0]?.properties?.parameters?.["2t"]?.data?.some(x => x != null))) return null;   // leer oder ohne Temperatur: wie ein Ausfall
     // Auf die Zusatzwerte hoechstens 2 Sekunden laenger warten, sie sind nur fuer die Details
     const extra = kern ? await Promise.race([extraP, new Promise(r => setTimeout(() => r(null), 2000))]) : null;
     if (!kern) return null;
@@ -261,13 +262,14 @@ const Wetter = (() => {
     for (const s of st) {
       const ende = new Date(s.zeit);
       if (s.regen >= .1) { if (!akt) akt = { von: new Date(ende - 36e5), bis: ende, menge: 0, max: 0, k: {} }; akt.bis = ende; akt.menge += s.regen; akt.max = Math.max(akt.max, s.regen);
-        akt.k[kat(s)] = (akt.k[kat(s)] || 0) + s.regen; luecke = 0; }
+        akt.k[kat(s)] = (akt.k[kat(s)] || 0) + s.regen; if (s.symbol === "gewitter") akt.g = true; luecke = 0; }
       else if (akt && ++luecke > 1) { out.push(akt); akt = null; }
     }
     if (akt) { if (!luecke) akt.offen = true; out.push(akt); }
-    return out.map(f => ({ von: iso(f.von), bis: iso(f.bis), menge: r1(f.menge), max_pro_stunde: r1(f.max), art: Object.entries(f.k).sort((a, b) => b[1] - a[1])[0][0], offen: !!f.offen }));
+    return out.map(f => ({ von: iso(f.von), bis: iso(f.bis), menge: r1(f.menge), max_pro_stunde: r1(f.max), art: Object.entries(f.k).sort((a, b) => b[1] - a[1])[0][0], offen: !!f.offen, gewitter: !!f.g }));
   }
   function tagessymbol(st) {
+    if (!st.length) return ["bedeckt", "Bedeckt"];
     const hell = st.filter(s => { const h = new Date(s.zeit).getHours(); return h >= 6 && h <= 22; }); const b = hell.length ? hell : st;
     const nass = b.filter(s => NASS.has(s.symbol));
     if (nass.length >= 2) { const s = nass.reduce((a, c) => RANG.indexOf(c.symbol) > RANG.indexOf(a.symbol) ? c : a); return [s.symbol, s.text]; }
@@ -292,6 +294,9 @@ const Wetter = (() => {
   const WORT = { regen: ["Etwas Regen", "Regen", "Starker Regen"], schnee: ["Etwas Schnee", "Schneefall", "Starker Schneefall"],
                  schneeregen: ["Etwas Schneeregen", "Schneeregen", "Starker Schneeregen"] };
   const NOMEN = { regen: "Regen", schnee: "Schnee", schneeregen: "Schneeregen" };
+  const GEWITTER = ["Gewitter", "Gewitter", "Gewitter mit Starkregen"];
+  const boeWort = b => b >= 118 ? "Orkanböen" : b >= 75 ? "Sturmböen" : "Böen";
+  const gradZ = n => String(Math.round(n)).replace("-", "−");          // echtes Minuszeichen
   // Zeitangaben in Worten. 0 Uhr ist Mitternacht und gehoert zum Tag davor ("bis Mitternacht", nicht "bis morgen 0 Uhr").
   // "In der Nacht" nur fuer die kommende Nacht, also weniger als 12 Stunden voraus.
   const tageVon = (d, ref) => Math.round((new Date(tag(d) + "T12:00") - new Date(tag(ref) + "T12:00")) / 864e5);
@@ -342,10 +347,10 @@ const Wetter = (() => {
       else if (nc.beginn) { laeuft = false; abNc = nc.beginn; }
     }
     if (f) {
-      const von = new Date(f.von), bis = new Date(f.bis), W = WORT[f.art] || WORT.regen;
+      const von = new Date(f.von), bis = new Date(f.bis), W = f.gewitter ? GEWITTER : WORT[f.art] || WORT.regen;
       const art = f.max_pro_stunde >= (f.art === "regen" ? 4 : 2) ? W[2] : f.menge >= 1 ? W[1] : W[0];
       const heuteZuEnde = !f.offen && tageVon(von, jetzt) <= 0 && (tag(bis) === heute || +bis === +mitternacht);
-      if (laeuft) { teile.push(`${art} ${bisWann(bis, jetzt, f.offen)}`); if (fh[1]) teile.push(`${abWann(new Date(fh[1].von), jetzt)} wieder ${NOMEN[fh[1].art] || "Regen"}`); }
+      if (laeuft) { teile.push(`${art} ${bisWann(bis, jetzt, f.offen)}`); if (fh[1]) teile.push(`${abWann(new Date(fh[1].von), jetzt)} wieder ${fh[1].gewitter ? "Gewitter" : NOMEN[fh[1].art] || "Regen"}`); }
       else if (abNc) teile.push(`${art} ab etwa ${abNc}, ${bisWann(bis, jetzt, f.offen)}`);
       else if (heuteZuEnde) teile.push(+bis === +mitternacht ? `${art} von ${von.getHours()} Uhr bis Mitternacht` : `${art} von ${von.getHours()} bis ${bis.getHours()} Uhr`);
       else if (!f.offen && nachts(bis, jetzt) && +von === +mitternacht) teile.push(`${art} von Mitternacht bis ${bis.getHours()} Uhr`);
@@ -358,22 +363,23 @@ const Wetter = (() => {
     }
     if (boe >= 40) {                                   // wann und wie stark: Zeitfenster rund um die Spitze
       const grenze = Math.max(40, boe * .8), stark = rest.filter(x => x.boe >= grenze), a = new Date(stark[0].zeit), b = new Date(stark[stark.length - 1].zeit);
-      teile.push(stark.length >= rest.length - 1 ? `Böen bis ${boe} km/h`
-        : stark[0] === rest[0] ? `Böen bis ${boe} km/h, noch bis etwa ${b.getHours() === 0 ? "Mitternacht" : b.getHours() + " Uhr"}`
-        : stark.length === 1 ? `Böen bis ${boe} km/h ${umWann(a, jetzt)}` : `Böen bis ${boe} km/h ${zwischenWann(a, b, jetzt)}`);
+      const B = `${boeWort(boe)} bis ${boe} km/h`;
+      teile.push(stark.length >= rest.length - 1 ? B
+        : stark[0] === rest[0] ? `${B}, noch bis etwa ${b.getHours() === 0 ? "Mitternacht" : b.getHours() + " Uhr"}`
+        : stark.length === 1 ? `${B} ${umWann(a, jetzt)}` : `${B} ${zwischenWann(a, b, jetzt)}`);
     }
     // Sturmboeen danach, aber innerhalb der naechsten 24 Stunden, auch erwaehnen
     const spaeter = t24.filter(x => new Date(x.zeit) > restEnde), sp = spaeter.reduce((a, x) => x.boe > (a ? a.boe : -1) ? x : a, null);
     if (sp && sp.boe >= 60 && sp.boe > boe) {
       const t = new Date(sp.zeit), h = t.getHours(), wann = h === 0 ? "Um Mitternacht" : h < 5 ? `In der Nacht um ${h} Uhr` : h < 11 ? `Morgen früh um ${h} Uhr`
         : h < 14 ? `Morgen Mittag um ${h} Uhr` : h < 18 ? `Morgen Nachmittag um ${h} Uhr` : `Morgen Abend um ${h} Uhr`;
-      teile.push(`${wann} ${sp.boe >= 75 ? "Sturmböen" : "kräftige Böen"} bis ${sp.boe} km/h`);
+      teile.push(`${wann} ${sp.boe >= 75 ? boeWort(sp.boe) : "kräftige Böen"} bis ${sp.boe} km/h`);
     }
     if (rest.length) {
       const tief = Math.min(...rest.map(s => s.temp));
-      if (jetzt.getHours() < 14) teile.push(`Höchstwert ${Math.round(tmax)} Grad`);
-      else if (tief <= rest[0].temp - 1.5) teile.push(`${ueberNacht ? "in der Nacht" : "bis Mitternacht"} kühlt es auf ${Math.round(tief)} Grad ab`);
-      else teile.push(`die Temperatur bleibt bei rund ${Math.round(tief)} Grad`);
+      if (jetzt.getHours() < 14) teile.push(`Höchstwert ${gradZ(tmax)} Grad`);
+      else if (tief <= rest[0].temp - 1.5) teile.push(`${ueberNacht ? "in der Nacht" : "bis Mitternacht"} kühlt es auf ${gradZ(tief)} Grad ab`);
+      else teile.push(`die Temperatur bleibt bei rund ${gradZ(tief)} Grad`);
     }
     return teile.map(t => t[0].toUpperCase() + t.slice(1)).join(". ") + ".";
   }
@@ -538,7 +544,7 @@ const Wetter = (() => {
     else if (imGebiet) { const c = geoAlt("nwp", lat, lon); if (c) { nwp = c.daten; geoStand = new Date(c.t); } }
     await Promise.race([Promise.all([ensP2, ncP]), new Promise(r => setTimeout(r, 1200))]);   // kurz warten, falls sie gleich da sind
     let omH = null;
-    if (!nwp) omH = om?.hourly ? om : await hole(omStd).catch(() => null);
+    if (!nwp) omH = om?.hourly ? om : await hole(omStd, Math.min(15000, rest || 1e9), 0, rest ? 0 : 2).catch(() => null);
     const ort = await ortP;
     const jetzt = new Date();
 

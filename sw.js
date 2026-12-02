@@ -21,7 +21,7 @@ self.addEventListener("fetch", e => {
       const alt = await c.match(BASIS);
       const netz = fetch(u.href, { cache: "no-cache", credentials: "same-origin" }).then(r => merke(c, BASIS, r));   // Navigationsanfragen lassen sich nicht mit Optionen weitergeben
       fertig(netz.catch(() => {}));
-      if (u.searchParams.has("v") || !alt) return netz.catch(() => alt);     // neue Version angefordert: frisch aus dem Netz
+      if (u.searchParams.has("v") || !alt) return netz.then(r => r.ok || !alt ? r : alt).catch(() => alt);   // neue Version angefordert: frisch aus dem Netz, bei Fehlerantwort die gespeicherte
       return alt;                                                             // sonst sofort aus dem Speicher, im Hintergrund auffrischen
     }).catch(() => { fertig(); return fetch(e.request); }));
     return;

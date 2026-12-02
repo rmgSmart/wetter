@@ -551,7 +551,7 @@ const Gigio = (() => {
   }
 
   function init() {
-    plats = platforms(); if (!plats.length) return;
+    plats = platforms(); if (!plats.length) { setTimeout(() => { if (an) init(); }, 800); return; }   // Karten noch nicht da: gleich noch einmal
     const p = plats[0]; cat.plat = 0; cat.x = (p.x1 + p.x2) / 2 - 18; cat.y = p.y;
     const h = new Date().getHours();
     if (h >= 6 && h < 9 && Math.random() < .6) start("fuatta"); else start(weather === "nacht" ? pick(["ruecken", "seite", "kante"]) : "sit");

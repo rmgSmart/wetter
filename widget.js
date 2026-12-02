@@ -191,7 +191,7 @@ function kurzText() {
   return ((d.heute && d.heute.satz) || "").split(/(?<=\.)\s+/)[0].replace(/\.$/, "");
 }
 const de = x => String(x).replace(".", ",");
-const grad = x => Math.round(x) + "°";
+const grad = x => String(Math.round(x)).replace("-", "−") + "°";     // echtes Minuszeichen wie in der App
 
 /* ---------- Bausteine ---------- */
 function text(stack, s, font, color = WEISS, opt = {}) {
