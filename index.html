@@ -59,7 +59,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
-.sky { position: fixed; inset: 0 0 -120vh 0; will-change: transform; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); z-index: 0; transition: background .6s; }
+.sky { position: fixed; inset: 0 0 -120vh 0; will-change: transform; background: linear-gradient(180deg, var(--sky-a) 0, var(--sky-b) 100vh);   /* Verlauf ueber eine Bildschirmhoehe, darunter fuer die Parallaxe einfarbig */ z-index: 0; transition: background .6s; }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 main { position: relative; z-index: 2; max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 22px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 36px) calc(env(safe-area-inset-left, 0px) + 16px); display: flex; flex-direction: column; gap: 14px; }
 
@@ -165,7 +165,7 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .detail .tile { min-width: 0; }
 .detail .tile .k { white-space: normal; overflow: hidden; hyphens: manual; -webkit-hyphens: manual; }
 .detail .tile .v { font-size: 19px; }
-.detail .tile .v.klein { font-size: 14px; overflow-wrap: break-word; }
+.detail .tile .v.klein { font-size: 14px; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .detail .tiles { grid-auto-flow: row dense; }
 .detail .tile.breit { grid-column: span 2; }
 .detail .hours { margin: 12px 0 0; padding: 0; max-width: 100%; }
@@ -280,7 +280,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 .pollen b { font-weight: 600; }
 .messkopf { font-size: 12.5px; color: var(--soft); margin: 2px 0 2px; }
 /* Dark: fast schwarz, nur ein Hauch Wetterfarbe im Hintergrund, Karten und Symbole beinahe einfarbig, Animation sehr dezent */
-:root[data-theme="dark"] { color-scheme: dark; --sky-a: #0a0b0d; --sky-b: #111316; --ink: #eceef1; --soft: rgba(236,238,241,.52); --panel: rgba(255,255,255,.035); --line: rgba(255,255,255,.08);
+:root[data-theme="dark"] { color-scheme: dark; --sky-a: #0a0b0d; --sky-b: #111316; --ink: #eceef1; --soft: rgba(236,238,241,.6); --panel: rgba(21,23,27,.93); --line: rgba(255,255,255,.08);
   --accent: #c4c9d0; --wet: #a9b8c8; --glass-edge: rgba(255,255,255,.08); --lift: rgba(255,255,255,.06); --hauch: 120,140,170;
   --wolke: #d6d9de; --wolke2: #a3a8b0; --wolke3: #9a96ad; --tropfen: #93a7bd; --flocke: #e8ebef; }
 :root[data-theme="dark"][data-sky="sonnig"], :root[data-theme="dark"][data-sky="heiter"] { --sky-b: #16140f; --hauch: 200,170,110; }
@@ -290,7 +290,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="dark"][data-sky="sturm"]    { --sky-b: #0d1414; --hauch: 90,170,160; }
 :root[data-theme="dark"][data-sky="schnee"], :root[data-theme="dark"][data-sky="nacht-schnee"], :root[data-theme="dark"][data-sky="frost"] { --sky-b: #10141a; --hauch: 170,190,220; }
 :root[data-theme="dark"][data-sky="nacht-klar"] { --sky-b: #0c0d16; --hauch: 120,120,190; }
-:root[data-theme="dark"] .sky { background: radial-gradient(90% 55% at 80% 0%, rgba(var(--hauch), .08), transparent 70%), linear-gradient(180deg, var(--sky-a), var(--sky-b)); }
+:root[data-theme="dark"] .sky { background: radial-gradient(90vw 55vh at 80% 0%, rgba(var(--hauch), .08), transparent 70%), linear-gradient(180deg, var(--sky-a) 0, var(--sky-b) 100vh); }
 :root[data-theme="dark"] #fx { opacity: .3; }
 :root[data-theme="dark"] .card { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-theme="dark"] .card::before { opacity: .35; }
@@ -306,6 +306,13 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="dark"] :is(main svg, .day .bar b) { filter: saturate(.3); }
 :root[data-theme="dark"] .day .bar b { box-shadow: none; }
 :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: rgba(255,255,255,.1); box-shadow: none; }
+/* Dark: Stundenspalten ohne Wetterfarbe, Boeenwarnung nur angedeutet, Schalter und Ortsblatt dunkel, Startbild dunkel */
+:root[data-theme="dark"] .hour { background: none; }
+:root[data-theme="dark"] .hour .w.stark { filter: saturate(.35); }
+:root[data-theme="dark"] .seg { background: rgba(255,255,255,.05); }
+:root[data-theme="dark"] #orte .blatt { background: #15171b; }
+:root[data-theme="dark"] #orte .zeile .w.aktiv, :root[data-theme="dark"] #orte .zeile .merk { color: #e6e8eb; }
+:root[data-theme="dark"] #splash { background: linear-gradient(180deg, #0a0b0d, #111316); }
 .thema { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
 .thema > span { font-size: 16px; font-weight: 500; }
 .thema > span small { display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); }
@@ -429,15 +436,15 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root:not([data-theme])[data-sky="nacht-regen"]  { --sky-a:#0b1119; --sky-b:#212c39; }
 :root:not([data-theme])[data-sky="nacht-schnee"] { --sky-a:#131d30; --sky-b:#3c4b63; --accent:#ffffff; }
 /* ---------- Modern: Plakat ----------
-   Wie ein Bauhaus-Plakat: flache Farbflaeche je Wetter, eine grosse Kreisform (Sonne, Mond, Wolke), ein Musterblock
-   (Streifen bei Regen, Punkte bei Schnee, Schraegen bei Sturm, Baender bei Nebel) und eine Linie quer.
+   Wie ein Bauhaus-Plakat: flache Farbflaeche je Wetter und eine grosse Kreisform (Sonne, Mond, Wolke), darin das Muster
+   (Streifen bei Regen, Punkte bei Schnee, Schraegen bei Sturm, Baender bei Nebel). Zwischen den Karten nur die Flaeche.
    Schrift kraeftig und links, Karten kantig und schwarz, die Zusammenfassung als Farbblock. */
 :root[data-theme="modern"] {
   color-scheme: dark; --ink: #ffffff; --soft: rgba(255,255,255,.72); --panel: rgba(14,14,16,.95); --line: rgba(255,255,255,.14);
   --glass-edge: transparent; --lift: rgba(255,255,255,.08); --wet: #8fd0ff;
   --poster: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --p0: #3b4250; --p1: #c9ccd2; --p2: #e9e4d8; --p3: #e9e4d8; --accent: var(--p3); --sky-a: var(--p0); --sky-b: var(--p0);
-  --pmuster: linear-gradient(var(--p2), var(--p2));
+  --pmuster: linear-gradient(transparent, transparent);
   --streifen: repeating-linear-gradient(90deg, var(--p2) 0 7px, transparent 7px 20px);
   --punkte: radial-gradient(circle, var(--p2) 0 3.5px, transparent 4.5px) 0 0 / 22px 22px;
   --schraeg: repeating-linear-gradient(135deg, var(--p2) 0 9px, transparent 9px 24px);
@@ -450,23 +457,20 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="modern"][data-sky="gewitter"]     { --p0:#22123f; --p1:#ffd400; --p2:#ff3d7f; --p3:#ffd400; --pmuster: var(--streifen); }
 :root[data-theme="modern"][data-sky="sturm"]        { --p0:#0f3b3d; --p1:#e9e4d8; --p2:#2fd1b0; --p3:#2fd1b0; --pmuster: var(--schraeg); }
 :root[data-theme="modern"][data-sky="hitze"]        { --p0:#b8260f; --p1:#ffd400; --p2:#ff8a00; --p3:#ffd400; }
-:root[data-theme="modern"][data-sky="schnee"]       { --p0:#2d4466; --p1:#f4f1ea; --p2:#ffffff; --p3:#f4f1ea; --pmuster: var(--punkte); }
+:root[data-theme="modern"][data-sky="schnee"]       { --p0:#2d4466; --p1:#f4f1ea; --p2:#2d4466; --p3:#f4f1ea; --pmuster: var(--punkte); }
 :root[data-theme="modern"][data-sky="nebel"]        { --p0:#4a4f57; --p1:#9aa0a8; --p2:#c5c9cf; --p3:#d9dce0; --pmuster: var(--baender); }
-:root[data-theme="modern"][data-sky="frost"]        { --p0:#0e4a7a; --p1:#bfeeff; --p2:#ffffff; --p3:#bfeeff; --pmuster: var(--punkte); }
+:root[data-theme="modern"][data-sky="frost"]        { --p0:#0e4a7a; --p1:#bfeeff; --p2:#0e4a7a; --p3:#bfeeff; --pmuster: var(--punkte); }
 :root[data-theme="modern"][data-sky="nacht-klar"]   { --p0:#0b1030; --p1:#f4efe0; --p2:#3a4bd6; --p3:#f4efe0; }
 :root[data-theme="modern"][data-sky="nacht-trueb"]  { --p0:#15181f; --p1:#5d6472; --p2:#2b313c; --p3:#c9ccd2; --pmuster: var(--baender); }
 :root[data-theme="modern"][data-sky="nacht-regen"]  { --p0:#08162e; --p1:#2f6fd0; --p2:#5fa8ff; --p3:#8fd0ff; --pmuster: var(--streifen); }
-:root[data-theme="modern"][data-sky="nacht-schnee"] { --p0:#141f38; --p1:#e9eef7; --p2:#ffffff; --p3:#e9eef7; --pmuster: var(--punkte); }
-/* Flaeche, darin eine duenne Linie quer und ein feines Korn wie bei gedrucktem Papier */
+:root[data-theme="modern"][data-sky="nacht-schnee"] { --p0:#141f38; --p1:#e9eef7; --p2:#141f38; --p3:#e9eef7; --pmuster: var(--punkte); }
+/* Flaeche mit feinem Korn wie bei gedrucktem Papier */
 :root[data-theme="modern"] .sky { overflow: hidden; transition: background-color .6s;
-  background: linear-gradient(rgba(8,9,12,.52), rgba(8,9,12,.52)), linear-gradient(transparent calc(42% - 2px), var(--p3) calc(42% - 2px) calc(42% + 2px), transparent calc(42% + 2px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  background: linear-gradient(rgba(8,9,12,.52), rgba(8,9,12,.52)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     var(--p0); }
-/* die grosse Kreisform oben rechts, wandert ganz langsam */
+/* die grosse Kreisform oben rechts mit dem Muster des Wetters (Streifen, Punkte, Schraegen, Baender), wandert ganz langsam */
 :root[data-theme="modern"] .sky::before { content: ""; position: absolute; width: 70vw; max-width: 440px; aspect-ratio: 1; right: -20vw; top: 8vh; border-radius: 50%;
-  background: var(--p1); opacity: .38; animation: plakatKreis 48s ease-in-out infinite alternate; }
-/* der Musterblock unten links */
-:root[data-theme="modern"] .sky::after { content: ""; position: absolute; left: -8vw; top: 64vh; width: 66vw; max-width: 420px; height: 52vh; background: var(--pmuster); opacity: .22; }
+  background: var(--pmuster), var(--p1); opacity: .38; animation: plakatKreis 48s ease-in-out infinite alternate; }
 @keyframes plakatKreis { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-6vw, 3vh, 0); } }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="modern"] .sky::before { animation: none; } }
 /* Kopf: links, sehr grosse fette Zahl, Wetterlage als Farbstreifen, Ort als schwarzes Etikett */
@@ -500,6 +504,14 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="modern"] .seg button { border-radius: 0; }
 :root[data-theme="modern"] .seg button[aria-pressed="true"] { background: #fff; color: #111; box-shadow: none; }
 :root[data-theme="modern"] .chips button, :root[data-theme="modern"] .feedbtn, :root[data-theme="modern"] .place .standort { border-radius: 0; }
+/* Ortsblatt und Startbild im Plakatstil */
+:root[data-theme="modern"] #orte .blatt { background: #111214; border-radius: 0; }
+:root[data-theme="modern"] #orte input, :root[data-theme="modern"] #orte .zu { border-radius: 0; }
+:root[data-theme="modern"] #orte .zu { background: #fff; color: #111; font-weight: 800; }
+:root[data-theme="modern"] #orte .zeile .w.aktiv, :root[data-theme="modern"] #orte .zeile .merk { color: var(--p3); }
+:root[data-theme="modern"] #orte h2 { font-family: var(--poster); font-weight: 800; }
+:root[data-theme="modern"] #splash { background: #121316; }
+:root[data-theme="modern"] #splash img { border-radius: 0; }
 </style>
 </head>
 <body>
@@ -528,11 +540,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202611300728"></script>
-<script src="gigio.js?v=202611300728"></script>
+<script src="daten.js?v=202612021734"></script>
+<script src="gigio.js?v=202612021734"></script>
 <script>
-const VERSION = "202611300728";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.85";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612021734";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.86";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
