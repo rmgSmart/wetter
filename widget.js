@@ -388,10 +388,10 @@ function gross() {
     const a = z.addStack(); a.layoutVertically(); a.size = new Size(78, 0);
     text(a, TAGNAME[t.datum] || WTAG[new Date(t.datum + "T12:00").getDay()], Font.boldRoundedSystemFont(18), WEISS, { zeilen: 1, skala: .7 });
     text(a, `${t.datum.slice(8, 10)}.${t.datum.slice(5, 7)}.`, Font.mediumSystemFont(13), SOFT);
-    const b = z.addStack(); b.layoutVertically(); b.size = new Size(58, 0); b.centerAlignContent();
+    const b = z.addStack(); b.layoutVertically(); b.size = new Size(62, 0); b.centerAlignContent();
     const bs = b.addStack(); bs.addSpacer(); symbol(bs, t.symbol, false, 27); bs.addSpacer();
-    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.addSpacer(); text(bp, risikoWort(t.regen_prozent), Font.semiboldSystemFont(12), BLAU, { zeilen: 1, skala: .7 }); bp.addSpacer(); }
-    z.addSpacer(6);
+    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.addSpacer(); text(bp, risikoWort(t.regen_prozent), Font.semiboldSystemFont(11), BLAU, { zeilen: 1, skala: .85 }); bp.addSpacer(); }   // 11 pt: "sehr hoch" passt ganz, alle Tage gleich gross
+    z.addSpacer(2);
     const c = z.addStack(); c.layoutVertically(); c.spacing = 2;
     tempBox(c, t.max); tempBox(c, t.min);
     z.addSpacer();
