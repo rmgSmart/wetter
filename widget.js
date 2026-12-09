@@ -285,10 +285,9 @@ function verlauf(alle, W, H) {
   const SP = 3, n = Math.min(8, Math.floor((st.length - 1) / SP) + 1), zelle = W / n, x = i => zelle * (i / SP + .5), schritt = zelle / SP;
   const yZeit = 1, ySym = 34, yTxt = 44, yT0 = 63, yT1 = 72, yBoe = H - 15;
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
-  // Glasflaeche mit Lichtkante oben, wie die Karten in der App
+  // Glasflaeche mit gleichmaessigem Rand (ohne hellere Kante oben, die wirkte wie eine Linie)
   dc.setFillColor(farbe("#ffffff", .08)); dc.fillRect(new Rect(0, 0, W, H));
   const rand = new Path(); rand.addRoundedRect(new Rect(.5, .5, W - 1, H - 1), 14, 14); dc.addPath(rand); dc.setStrokeColor(farbe("#ffffff", .16)); dc.setLineWidth(1); dc.strokePath();
-  linie(dc, 18, .9, W - 18, .9, farbe("#ffffff", .38), 1.2);
   // Beschriftete Spalten: jetzt und dann alle 3 Stunden
   const zeig = []; for (let k = 0; k < n; k++) zeig.push(k * SP);
   st = st.slice(0, (n - 1) * SP + 1);
@@ -390,7 +389,7 @@ function gross() {
     text(a, `${t.datum.slice(8, 10)}.${t.datum.slice(5, 7)}.`, Font.mediumSystemFont(13), SOFT);
     const b = z.addStack(); b.layoutVertically(); b.size = new Size(62, 0); b.centerAlignContent();
     const bs = b.addStack(); bs.addSpacer(); symbol(bs, t.symbol, false, 27); bs.addSpacer();
-    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.addSpacer(); text(bp, risikoWort(t.regen_prozent), Font.semiboldSystemFont(11), BLAU, { zeilen: 1, skala: .85 }); bp.addSpacer(); }   // 11 pt: "sehr hoch" passt ganz, alle Tage gleich gross
+    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.size = new Size(62, 14); bp.centerAlignContent(); const rt = text(bp, risikoWort(t.regen_prozent), Font.semiboldSystemFont(10.5), BLAU, { zeilen: 1, skala: .6 }); if (rt) rt.centerAlignText(); }   // 11 pt: "sehr hoch" passt ganz, alle Tage gleich gross
     z.addSpacer(2);
     const c = z.addStack(); c.layoutVertically(); c.spacing = 2;
     tempBox(c, t.max); tempBox(c, t.min);

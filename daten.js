@@ -262,11 +262,16 @@ const Wetter = (() => {
     for (const s of st) {
       const ende = new Date(s.zeit);
       if (s.regen >= .1) { if (!akt) akt = { von: new Date(ende - 36e5), bis: ende, menge: 0, max: 0, k: {} }; akt.bis = ende; akt.menge += s.regen; akt.max = Math.max(akt.max, s.regen);
-        akt.k[kat(s)] = (akt.k[kat(s)] || 0) + s.regen; if (s.symbol === "gewitter") akt.g = true; luecke = 0; }
+        akt.k[kat(s)] = (akt.k[kat(s)] || 0) + s.regen; akt.n = akt.n || {}; akt.n[kat(s)] = (akt.n[kat(s)] || 0) + 1; if (s.symbol === "gewitter") akt.g = true; luecke = 0; }
       else if (akt && ++luecke > 1) { out.push(akt); akt = null; }
     }
     if (akt) { if (!luecke) akt.offen = true; out.push(akt); }
-    return out.map(f => ({ von: iso(f.von), bis: iso(f.bis), menge: r1(f.menge), max_pro_stunde: r1(f.max), art: Object.entries(f.k).sort((a, b) => b[1] - a[1])[0][0], offen: !!f.offen, gewitter: !!f.g }));
+    return out.map(f => {
+      const reihe = Object.entries(f.k).sort((a, b) => b[1] - a[1]), art = reihe[0][0];
+      // zweite Art, wenn sie nennenswert dabei ist (mind. 15 % der Menge oder 2 Stunden), z. B. Regen mit Schneeregen dazwischen
+      const zweit = reihe.slice(1).find(([k, m]) => m >= f.menge * .15 || f.n[k] >= 2);
+      return { von: iso(f.von), bis: iso(f.bis), menge: r1(f.menge), max_pro_stunde: r1(f.max), art, art2: zweit ? zweit[0] : null, offen: !!f.offen, gewitter: !!f.g };
+    });
   }
   function tagessymbol(st) {
     if (!st.length) return ["bedeckt", "Bedeckt"];
@@ -294,6 +299,9 @@ const Wetter = (() => {
   const WORT = { regen: ["Etwas Regen", "Regen", "Starker Regen"], schnee: ["Etwas Schnee", "Schneefall", "Starker Schneefall"],
                  schneeregen: ["Etwas Schneeregen", "Schneeregen", "Starker Schneeregen"] };
   const NOMEN = { regen: "Regen", schnee: "Schnee", schneeregen: "Schneeregen" };
+  // Zusatz bei gemischtem Niederschlag, damit der Satz zu den Symbolen passt
+  const mischung = f => !f || !f.art2 || f.gewitter ? "" : f.art === "regen" ? ", zeitweise mit Schnee vermischt"
+    : f.art === "schnee" && f.art2 === "schneeregen" ? ", zeitweise Schneeregen" : `, zeitweise ${NOMEN[f.art2]}`;
   const GEWITTER = ["Gewitter", "Gewitter", "Gewitter mit Starkregen"];
   const boeWort = b => b >= 118 ? "Orkanböen" : b >= 75 ? "Sturmböen" : "Böen";
   const gradZ = n => String(Math.round(n)).replace("-", "−");          // echtes Minuszeichen
@@ -350,12 +358,12 @@ const Wetter = (() => {
       const von = new Date(f.von), bis = new Date(f.bis), W = f.gewitter ? GEWITTER : WORT[f.art] || WORT.regen;
       const art = f.max_pro_stunde >= (f.art === "regen" ? 4 : 2) ? W[2] : f.menge >= 1 ? W[1] : W[0];
       const heuteZuEnde = !f.offen && tageVon(von, jetzt) <= 0 && (tag(bis) === heute || +bis === +mitternacht);
-      if (laeuft) { teile.push(`${art} ${bisWann(bis, jetzt, f.offen)}`); if (fh[1]) teile.push(`${abWann(new Date(fh[1].von), jetzt)} wieder ${fh[1].gewitter ? "Gewitter" : NOMEN[fh[1].art] || "Regen"}`); }
-      else if (abNc) teile.push(`${art} ab etwa ${abNc}, ${bisWann(bis, jetzt, f.offen)}`);
-      else if (heuteZuEnde) teile.push(+bis === +mitternacht ? `${art} von ${von.getHours()} Uhr bis Mitternacht` : `${art} von ${von.getHours()} bis ${bis.getHours()} Uhr`);
-      else if (!f.offen && nachts(bis, jetzt) && +von === +mitternacht) teile.push(`${art} von Mitternacht bis ${bis.getHours()} Uhr`);
-      else if (!f.offen && nachts(bis, jetzt) && nachts(von, jetzt)) teile.push(`${art} in der Nacht von ${von.getHours()} bis ${bis.getHours()} Uhr`);
-      else teile.push(`${art} ${abWann(von, jetzt)}, ${bisWann(bis, jetzt, f.offen)}`);
+      if (laeuft) { teile.push(`${art} ${bisWann(bis, jetzt, f.offen)}${mischung(f)}`); if (fh[1]) teile.push(`${abWann(new Date(fh[1].von), jetzt)} wieder ${fh[1].gewitter ? "Gewitter" : NOMEN[fh[1].art] || "Regen"}${mischung(fh[1])}`); }
+      else if (abNc) teile.push(`${art} ab etwa ${abNc}, ${bisWann(bis, jetzt, f.offen)}${mischung(f)}`);
+      else if (heuteZuEnde) teile.push(+bis === +mitternacht ? `${art} von ${von.getHours()} Uhr bis Mitternacht${mischung(f)}` : `${art} von ${von.getHours()} bis ${bis.getHours()} Uhr${mischung(f)}`);
+      else if (!f.offen && nachts(bis, jetzt) && +von === +mitternacht) teile.push(`${art} von Mitternacht bis ${bis.getHours()} Uhr${mischung(f)}`);
+      else if (!f.offen && nachts(bis, jetzt) && nachts(von, jetzt)) teile.push(`${art} in der Nacht von ${von.getHours()} bis ${bis.getHours()} Uhr${mischung(f)}`);
+      else teile.push(`${art} ${abWann(von, jetzt)}, ${bisWann(bis, jetzt, f.offen)}${mischung(f)}`);
     } else if (!ncNass) {
       const w = rest.reduce((a, s) => a + s.wolken, 0) / Math.max(rest.length, 1);
       teile.push(rest.some(s => s.symbol === "nebel") ? "Trocken, zeitweise Nebel" : w >= 85 ? "Trocken und durchgehend bedeckt"
