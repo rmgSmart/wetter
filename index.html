@@ -9,6 +9,15 @@
 <meta name="apple-mobile-web-app-title" content="GigioWetter">
 <meta name="theme-color" id="themecolor" content="#55636f">
 <title>GigioWetter</title>
+<meta name="description" content="Wetter für Österreich mit den Daten von GeoSphere Austria: Regen in den nächsten Stunden, 7 Tage, Wind und Pollen.">
+<meta property="og:title" content="GigioWetter">
+<meta property="og:description" content="Wetter für Österreich mit den Daten von GeoSphere Austria.">
+<meta property="og:image" content="https://rmgsmart.github.io/wetter/icon-512.png">
+<meta property="og:url" content="https://rmgsmart.github.io/wetter/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://dataset.api.hub.geosphere.at" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
@@ -100,7 +109,8 @@ footer { text-align: center; }
 .seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600; background: var(--lift); box-shadow: inset 0 .5px 0 var(--glass-edge), 0 1px 3px rgba(0,0,0,.18); }
 .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .card .lead { font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; }
-.card .note { font-size: 12.5px; color: var(--soft); margin: 8px 0 0; }
+.card .note { font-size: 12.5px; color: var(--soft); margin: 8px 0 0; text-wrap: pretty; }
+.card h2, .card h3, .card .lead { text-wrap: balance; }
 
 .hours { display: flex; gap: 0; overflow-x: auto; margin: 8px 0 0; padding: 0; border-radius: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
          overscroll-behavior-x: none; }   /* am Anfang und Ende nicht nachfedern, sonst wird daneben eine leere Flaeche sichtbar */
@@ -140,6 +150,8 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .dayrow:first-child { border-top: 0; }
 .day { display: grid; grid-template-columns: 90px 26px 56px 26px minmax(0,1fr) 30px 12px; align-items: center; gap: 6px; width: 100%; padding: 8px 0;
        font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.day { transition: opacity .18s ease-out; }
+.day:active { opacity: .6; transition: none; }
 .day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .day .n { font-weight: 600; font-size: 15px; white-space: nowrap; display: flex; flex-direction: column; }
 .day .n small { font-weight: 400; font-size: 12px; color: var(--soft); }
@@ -253,17 +265,22 @@ html.wechsel main > *:not(.hero), html.wechsel .hero > *:not(.loc) { opacity: .2
 /* Ortswahl */
 .hero .loc { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; min-height: 36px; padding: 6px 12px 6px 10px; margin: 0 auto 4px;
   background: var(--panel); border: .5px solid var(--line); border-radius: 999px; box-shadow: inset 0 .5px 0 var(--glass-edge); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-tap-highlight-color: transparent; }
-.hero .loc:active { transform: scale(.97); opacity: .85; }
+.hero .loc:active { transform: scale(.96); opacity: .85; }
 .hero .loc svg { width: 14px; height: 14px; flex: none; }
 .hero .loc .alter { font-weight: 400; color: var(--soft); }
 html.veraltet .hero .loc .alter { color: #ffb340; font-weight: 600; }
 html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin: 0 auto; width: -webkit-fit-content; width: fit-content; }
-.hero .loc { white-space: nowrap; max-width: 100%; overflow: hidden; }
+.hero .loc { white-space: nowrap; max-width: 100%; position: relative; }
+.hero .loc::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }   /* Trefferflaeche 44 px, sichtbar bleibt 36 px */
+.hero .loc .name, .hero .loc .alter { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hero .loc .name { flex: none; max-width: calc(100vw - 150px); }   /* der Ortsname hat Vorrang, zuerst kuerzt sich die Altersangabe */
+.hero .loc .alter { flex: 0 1 auto; }
+.hero .loc svg { flex: none; }
 .mess { font-size: 12.5px; color: var(--soft); margin-top: 6px; text-wrap: balance; }
 .mess .ersatz { color: #ffb340; font-weight: 600; }
 #orte { position: fixed; inset: 0; z-index: 70; background: rgba(4,10,18,.55); display: flex; align-items: flex-end; justify-content: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #orte[hidden] { display: none; }
-#orte .blatt { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; background: #18273a; color: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); box-shadow: 0 -10px 40px rgba(0,0,0,.4); }
+#orte .blatt { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: #18273a; color: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); box-shadow: 0 -10px 40px rgba(0,0,0,.4); }
 #orte h2 { font-size: 20px; font-weight: 700; margin: 0 0 12px; color: #fff; text-transform: none; letter-spacing: 0; }
 #orte .zeile { display: flex; align-items: center; gap: 8px; border-top: .5px solid rgba(255,255,255,.14); }
 #orte .zeile button { font: inherit; color: #fff; background: none; border: 0; text-align: left; min-height: 50px; padding: 8px 2px; cursor: pointer; }
@@ -275,6 +292,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 #orte input { width: 100%; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.1); border: .5px solid rgba(255,255,255,.2); border-radius: 13px; padding: 12px 14px; margin: 14px 0 6px; min-height: 48px; }
 #orte input::placeholder { color: rgba(255,255,255,.5); }
 #orte .info { font-size: 13.5px; color: rgba(255,255,255,.62); padding: 8px 2px; }
+#orte .info.weg { flex: 1; min-height: 34px; display: flex; align-items: center; }
 #orte .zu { width: 100%; margin-top: 12px; font: inherit; font-size: 16.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); border: 0; border-radius: 14px; min-height: 48px; }
 .pollen { margin: 14px 0 0; padding-top: 12px; border-top: .5px solid var(--line); font-size: 14.5px; }
 .pollen b { font-weight: 600; }
@@ -540,11 +558,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612021806"></script>
-<script src="gigio.js?v=202612021806"></script>
+<script src="daten.js?v=202612091045"></script>
+<script src="gigio.js?v=202612091045"></script>
 <script>
-const VERSION = "202612021806";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.87";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612091045";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.88";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -907,12 +925,12 @@ function renderJetzt() {
 let laedt = false, zuletzt = 0;
 const NADEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>`;
 function zeigeAlter() {
-  if (WECHSEL) { $("loc").innerHTML = `${NADEL}${esc(WECHSEL)}<span class="alter">· wird geladen …</span>`; return; }
+  if (WECHSEL) { $("loc").innerHTML = `${NADEL}<span class="name">${esc(WECHSEL)}</span><span class="alter">· wird geladen …</span>`; return; }
   if (!DATA) return;
   const min = Math.max(0, Math.round((Date.now() - new Date(DATA.stand).getTime()) / 60000));
   document.documentElement.classList.toggle("veraltet", !DEMO && min > 45);
   const alter = laedt && (min >= 1 || DATA.vorlaeufig) ? "wird aktualisiert …" : min < 1 ? "gerade aktualisiert" : min < 60 ? `vor ${min} min aktualisiert` : `vor ${Math.round(min / 60)} h aktualisiert`;
-  $("loc").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.500 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>${esc(DATA.ort)}<span class="alter">· ${alter}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $("loc").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.500 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg><span class="name">${esc(DATA.ort)}</span><span class="alter">· ${alter}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 setInterval(zeigeAlter, 30000);
 const lese = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -955,7 +973,7 @@ async function load(neuStart = false) {
     });
   } else if (WECHSEL && DATA && wechselAlt) { fertigGeladen();        // zwischengespeicherter Stand des Orts bleibt stehen
   } else if (WECHSEL) {                                // neuer Ort nicht erreichbar: ehrlich sagen, alten Stand nicht als neuen ausgeben
-    $("loc").innerHTML = `${esc(WECHSEL)} · nicht erreichbar, tippen zum Ändern`; return;
+    $("loc").innerHTML = `<span class="name">${esc(WECHSEL)} · nicht erreichbar, tippen zum Ändern</span>`; return;
   } else if (!DATA) DATA = lese("letzte", null);
   if (!DATA) { $("splash").classList.add("fehler"); $("splashText").textContent = "Keine Wetterdaten erreichbar."; return; }
   render();
@@ -964,12 +982,15 @@ $("splashBtn").onclick = () => { $("splash").classList.remove("fehler"); $("spla
 
 /* ---------- Ort wählen ---------- */
 const gleich = (a, b) => a && b && Math.abs(a.lat - b.lat) < .002 && Math.abs(a.lon - b.lon) < .002;
+let WEG = null;                                         // zuletzt entfernter Ort, fuer Rueckgaengig
 function orteZeichnen() {
   const z = (o, i) => `<div class="zeile"><button type="button" class="w${gleich(o, ORTWAHL) ? " aktiv" : ""}" data-i="${i}">${esc(o.name)}${o.zusatz ? `<small>${esc(o.zusatz)}</small>` : ""}</button><button type="button" class="x" data-weg="${i}" aria-label="${esc(o.name)} entfernen">✕</button></div>`;
-  $("orteListe").innerHTML = `<div class="zeile"><button type="button" class="w${ORTWAHL ? "" : " aktiv"}" data-i="gps">Aktueller Standort<small>folgt dem iPhone</small></button></div>` + ORTE.map(z).join("");
+  const zeilen = ORTE.map(z);
+  if (WEG) zeilen.splice(Math.min(WEG.i, zeilen.length), 0, `<div class="zeile"><span class="info weg">${esc(WEG.o.name)} entfernt</span><button type="button" class="merk" data-zurueck>Rückgängig</button></div>`);
+  $("orteListe").innerHTML = `<div class="zeile"><button type="button" class="w${ORTWAHL ? "" : " aktiv"}" data-i="gps">Aktueller Standort<small>folgt dem iPhone</small></button></div>` + zeilen.join("");
 }
-function waehle(o) {
-  ORTWAHL = o; schreibe("ortwahl", o); blattZu();
+function waehle(o, offen) {
+  ORTWAHL = o; schreibe("ortwahl", o); if (!offen) blattZu();
   WECHSEL = o ? o.name : "Aktueller Standort"; zuletzt = 0; scrollTo(0, 0);
   const alt = lese(ortKey(o), null);                    // letzter bekannter Stand dieses Orts, sofort zeigen
   wechselAlt = !!(alt && Date.now() - new Date(alt.stand).getTime() < 6 * 36e5);
@@ -1003,14 +1024,25 @@ function blattZu() {
   const a = o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, easing: "ease-in", fill: "forwards" });
   a.onfinish = () => { if (nr === blattNr) o.hidden = true; a.cancel(); b.cancel(); };
 }
-$("loc").onclick = () => { orteZeichnen(); $("ortSuche").value = ""; $("ortTreffer").innerHTML = ""; blattAuf(); };
+$("loc").onclick = () => { WEG = null; orteZeichnen(); $("ortSuche").value = ""; $("ortTreffer").innerHTML = ""; blattAuf(); };
 $("orteZu").onclick = () => blattZu();
 $("orte").onclick = e => {
   if (e.target === $("orte")) return $("orteZu").onclick();
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.i === "gps") return waehle(null);
   if (b.dataset.i != null) return waehle(ORTE[+b.dataset.i]);
-  if (b.dataset.weg != null) { const o = ORTE.splice(+b.dataset.weg, 1)[0]; schreibe("orte", ORTE); if (gleich(o, ORTWAHL)) return waehle(null); return orteZeichnen(); }
+  if (b.dataset.weg != null) {
+    const i = +b.dataset.weg, o = ORTE.splice(i, 1)[0]; schreibe("orte", ORTE);
+    WEG = { o, i, aktiv: gleich(o, ORTWAHL) };
+    if (WEG.aktiv) waehle(null, true);
+    return orteZeichnen();
+  }
+  if (b.dataset.zurueck != null && WEG) {
+    const w = WEG; WEG = null;
+    if (!ORTE.some(x => gleich(x, w.o))) { ORTE.splice(Math.min(w.i, ORTE.length), 0, w.o); schreibe("orte", ORTE); }
+    if (w.aktiv) return waehle(w.o);
+    return orteZeichnen();
+  }
   const merken = o => { if (!ORTE.some(x => gleich(x, o))) { ORTE.push(o); ORTE = ORTE.slice(-6); schreibe("orte", ORTE); } };
   if (b.dataset.m != null) { merken(TREFFER[+b.dataset.m]); return waehle(TREFFER[+b.dataset.m]); }
   if (b.dataset.t != null) return waehle(TREFFER[+b.dataset.t]);
@@ -1124,10 +1156,16 @@ function ersetze(k, f) {
 // Auf- oder zuklappen: Hoehe, Abstand oben und Deckkraft zwischen 0 und dem echten Wert
 function klappe(el, auf, fertig) {
   if (!bewegt(el)) return fertig && fertig();
+  // Laeuft schon eine Klapp-Animation, vom aktuellen Zwischenstand aus weiter statt neu zu springen
+  const alt = el.getAnimations().filter(a => a.id === "klappe");
+  let von = null;
+  if (alt.length) { const c = getComputedStyle(el); von = { height: c.height, paddingTop: c.paddingTop, marginTop: c.marginTop, opacity: c.opacity }; alt.forEach(a => { a.onfinish = null; a.cancel(); }); }
+  el.style.overflow = "";
   const cs = getComputedStyle(el), voll = { height: el.offsetHeight + "px", paddingTop: cs.paddingTop, marginTop: cs.marginTop, opacity: 1 },
         zu = { height: "0px", paddingTop: "0px", marginTop: "0px", opacity: 0 };
+  const rest = von ? Math.max(.3, Math.min(1, auf ? 1 - parseFloat(von.height) / el.offsetHeight : parseFloat(von.height) / el.offsetHeight)) : 1;
   el.style.overflow = "hidden";
-  const a = el.animate(auf ? [zu, voll] : [voll, zu], { duration: auf ? 220 : 170, easing: SANFT, fill: auf ? "none" : "forwards" });
+  const a = el.animate([von || (auf ? zu : voll), auf ? voll : zu], { id: "klappe", duration: (auf ? 220 : 170) * rest, easing: SANFT, fill: auf ? "none" : "forwards" });
   a.onfinish = () => { el.style.overflow = ""; fertig && fertig(); };
 }
 // Tag auf- und zuklappen, ohne die Wochenkarte neu zu bauen: so koennen Rahmen, Schatten und Pfeil weich wechseln
@@ -1140,8 +1178,9 @@ function tagUmschalten(knopf) {
   });
   if (openDay === datum) { openDay = null; return; }
   openDay = datum;
-  reihe.querySelectorAll(".detail").forEach(x => x.remove());             // vom Zuklappen eben noch da
   reihe.classList.add("open"); knopf.setAttribute("aria-expanded", "true");
+  const noch = reihe.querySelector(".detail");                          // vom Zuklappen eben noch da: umkehren statt neu
+  if (noch) return klappe(noch, true, () => Gigio.neu());
   reihe.insertAdjacentHTML("beforeend", tagDetail(DATA, w));
   klappe(reihe.lastElementChild, true, () => Gigio.neu());
 }
