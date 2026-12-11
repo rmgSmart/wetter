@@ -297,40 +297,6 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 .pollen { margin: 14px 0 0; padding-top: 12px; border-top: .5px solid var(--line); font-size: 14.5px; }
 .pollen b { font-weight: 600; }
 .messkopf { font-size: 12.5px; color: var(--soft); margin: 2px 0 2px; }
-/* Dark: fast schwarz, nur ein Hauch Wetterfarbe im Hintergrund, Karten und Symbole beinahe einfarbig, Animation sehr dezent */
-:root[data-theme="dark"] { color-scheme: dark; --sky-a: #0a0b0d; --sky-b: #111316; --ink: #eceef1; --soft: rgba(236,238,241,.6); --panel: rgba(21,23,27,.93); --line: rgba(255,255,255,.08);
-  --accent: #c4c9d0; --wet: #a9b8c8; --glass-edge: rgba(255,255,255,.08); --lift: rgba(255,255,255,.06); --hauch: 120,140,170;
-  --wolke: #d6d9de; --wolke2: #a3a8b0; --wolke3: #9a96ad; --tropfen: #93a7bd; --flocke: #e8ebef; }
-:root[data-theme="dark"][data-sky="sonnig"], :root[data-theme="dark"][data-sky="heiter"] { --sky-b: #16140f; --hauch: 200,170,110; }
-:root[data-theme="dark"][data-sky="hitze"]    { --sky-b: #19100d; --hauch: 210,120,80; }
-:root[data-theme="dark"][data-sky="regen"], :root[data-theme="dark"][data-sky="nacht-regen"] { --sky-b: #0d1319; --hauch: 90,140,190; }
-:root[data-theme="dark"][data-sky="gewitter"] { --sky-b: #120f18; --hauch: 150,120,200; }
-:root[data-theme="dark"][data-sky="sturm"]    { --sky-b: #0d1414; --hauch: 90,170,160; }
-:root[data-theme="dark"][data-sky="schnee"], :root[data-theme="dark"][data-sky="nacht-schnee"], :root[data-theme="dark"][data-sky="frost"] { --sky-b: #10141a; --hauch: 170,190,220; }
-:root[data-theme="dark"][data-sky="nacht-klar"] { --sky-b: #0c0d16; --hauch: 120,120,190; }
-:root[data-theme="dark"] .sky { background: radial-gradient(90vw 55vh at 80% 0%, rgba(var(--hauch), .08), transparent 70%), linear-gradient(180deg, var(--sky-a) 0, var(--sky-b) 100vh); }
-:root[data-theme="dark"] #fx { opacity: .3; }
-:root[data-theme="dark"] .card { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[data-theme="dark"] .card::before { opacity: .35; }
-:root[data-theme="dark"] .card h2::before { background: var(--soft); box-shadow: none; }
-:root[data-theme="dark"] .summary { background: radial-gradient(130% 160% at 0% 0%, rgba(var(--hauch), .1), transparent 62%), var(--panel); }
-:root[data-theme="dark"] .hero .temp { text-shadow: none; }
-:root[data-theme="dark"] .hero .cond, :root[data-theme="dark"] .hero .loc { background: rgba(255,255,255,.05); box-shadow: none; }
-:root[data-theme="dark"] .tile { background: rgba(255,255,255,.035); box-shadow: none; }
-:root[data-theme="dark"] .dayrow { background: rgba(255,255,255,.035); }
-:root[data-theme="dark"] .dayrow.open { background: rgba(255,255,255,.06); box-shadow: none; }
-:root[data-theme="dark"] .hour.now { background: rgba(255,255,255,.08); }
-:root[data-theme="dark"] .hours { background: rgba(255,255,255,.025); }
-:root[data-theme="dark"] :is(main svg, .day .bar b) { filter: saturate(.3); }
-:root[data-theme="dark"] .day .bar b { box-shadow: none; }
-:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: rgba(255,255,255,.1); box-shadow: none; }
-/* Dark: Stundenspalten ohne Wetterfarbe, Boeenwarnung nur angedeutet, Schalter und Ortsblatt dunkel, Startbild dunkel */
-:root[data-theme="dark"] .hour { background: none; }
-:root[data-theme="dark"] .hour .w.stark { filter: saturate(.35); }
-:root[data-theme="dark"] .seg { background: rgba(255,255,255,.05); }
-:root[data-theme="dark"] #orte .blatt { background: #15171b; }
-:root[data-theme="dark"] #orte .zeile .w.aktiv, :root[data-theme="dark"] #orte .zeile .merk { color: #e6e8eb; }
-:root[data-theme="dark"] #splash { background: linear-gradient(180deg, #0a0b0d, #111316); }
 .thema { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
 .thema > span { font-size: 16px; font-weight: 500; }
 .thema > span small { display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); }
@@ -530,10 +496,120 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="modern"] #orte h2 { font-family: var(--poster); font-weight: 800; }
 :root[data-theme="modern"] #splash { background: #121316; }
 :root[data-theme="modern"] #splash img { border-radius: 0; }
+/* ---------- Bauhaus: hell wie ein gedrucktes Plakat ----------
+   Cremeweisses Papier mit Korn, Grundformen (Kreis, Quadrat, Dreieck) in Rot, Gelb, Blau und Schwarz.
+   Die Formen und Farben richten sich nach dem Wetter: Sonne gelber Kreis, Regen blauer Kreis mit Streifen,
+   Gewitter rotes Dreieck, Nacht eine Mondsichel. Karten flach und kantig, schwarze Schrift. */
+:root[data-theme="bauhaus"] {
+  color-scheme: light; --creme: #f1ebdd; --schwarz: #171615; --rot: #d63a24; --gelb: #f2bd1d; --blau: #1d4f9e;
+  --ink: var(--schwarz); --soft: rgba(23,22,21,.64); --panel: #fbf8f1; --line: rgba(23,22,21,.14);
+  --accent: var(--rot); --wet: var(--blau); --glass-edge: transparent; --lift: rgba(23,22,21,.06);
+  --sky-a: var(--creme); --sky-b: var(--creme);
+  --wolke: #aaa498; --wolke2: #7f796e; --wolke3: #6b6799; --tropfen: var(--blau); --flocke: var(--blau);
+  --poster: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Kreis (b1), zweite Form (b2, Umriss f2), Farbblock der Zusammenfassung (b3, Schrift b3t), Muster im Kreis */
+  --b1: #b9b3a6; --b2: var(--schwarz); --f2: circle(50% at 50% 100%); --b3: var(--schwarz); --b3t: var(--creme); --bm: linear-gradient(transparent, transparent);
+  --bmix: multiply;
+  --streifen: repeating-linear-gradient(90deg, var(--creme) 0 6px, transparent 6px 20px);
+  --punkte: radial-gradient(circle, var(--creme) 0 3.5px, transparent 4.5px) 0 0 / 22px 22px;
+  --schraeg: repeating-linear-gradient(135deg, var(--creme) 0 8px, transparent 8px 24px);
+  --baender: repeating-linear-gradient(180deg, var(--creme) 0 12px, transparent 12px 30px);
+  --quadrat: inset(0); --dreieck: polygon(50% 0, 100% 100%, 0 100%); --halb: circle(50% at 50% 100%); --balken: polygon(30% 0, 100% 0, 70% 100%, 0 100%); --rund: circle(50%);
+}
+:root[data-theme="bauhaus"][data-sky="sonnig"]       { --b1: var(--gelb); --b2: var(--rot); --f2: var(--quadrat); --b3: var(--gelb); --b3t: var(--schwarz); }
+:root[data-theme="bauhaus"][data-sky="heiter"]       { --b1: var(--gelb); --b2: var(--blau); --f2: var(--halb); --b3: var(--gelb); --b3t: var(--schwarz); }
+:root[data-theme="bauhaus"][data-sky="bewoelkt"]     { --b1: #b9b3a6; --b2: var(--schwarz); --f2: var(--halb); --b3: var(--schwarz); --b3t: var(--creme); }
+:root[data-theme="bauhaus"][data-sky="regen"]        { --b1: var(--blau); --b2: var(--schwarz); --f2: var(--quadrat); --bm: var(--streifen); --b3: var(--blau); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="gewitter"]     { --b1: var(--schwarz); --b2: var(--rot); --f2: var(--dreieck); --bm: var(--streifen); --bmix: normal; --b3: var(--rot); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="sturm"]        { --b1: var(--blau); --b2: var(--schwarz); --f2: var(--balken); --bm: var(--schraeg); --b3: var(--blau); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="hitze"]        { --b1: var(--rot); --b2: var(--gelb); --f2: var(--quadrat); --b3: var(--rot); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="schnee"]       { --b1: var(--blau); --b2: var(--gelb); --f2: var(--rund); --bm: var(--punkte); --bmix: normal; --b3: var(--blau); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="frost"]        { --b1: #7fa9d6; --b2: var(--blau); --f2: var(--dreieck); --bm: var(--punkte); --b3: var(--blau); --b3t: #fff; }
+:root[data-theme="bauhaus"][data-sky="nebel"]        { --b1: #a8a296; --b2: #d2ccbe; --f2: var(--quadrat); --bm: var(--baender); --b3: #d2ccbe; --b3t: var(--schwarz); }
+:root[data-theme="bauhaus"][data-sky="nacht-klar"]   { --b1: var(--gelb); --b2: var(--creme); --f2: var(--rund); --bmix: normal; --b3: var(--schwarz); --b3t: var(--creme); }
+:root[data-theme="bauhaus"][data-sky="nacht-trueb"]  { --b1: #5a5650; --b2: var(--schwarz); --f2: var(--halb); --bm: var(--baender); --b3: var(--schwarz); --b3t: var(--creme); }
+:root[data-theme="bauhaus"][data-sky="nacht-regen"]  { --b1: var(--blau); --b2: var(--schwarz); --f2: var(--quadrat); --bm: var(--streifen); --b3: var(--schwarz); --b3t: var(--creme); }
+:root[data-theme="bauhaus"][data-sky="nacht-schnee"] { --b1: var(--blau); --b2: var(--gelb); --f2: var(--rund); --bm: var(--punkte); --bmix: normal; --b3: var(--schwarz); --b3t: var(--creme); }
+/* Papier mit feinem Korn */
+:root[data-theme="bauhaus"] .sky { overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), var(--creme); }
+/* Komposition oben: grosser Kreis rechts, eine zweite Grundform ueberlappt ihn (Druckfarben multiplizieren sich wie beim Siebdruck) */
+:root[data-theme="bauhaus"] .sky::before { content: ""; position: absolute; width: 66vw; max-width: 420px; aspect-ratio: 1; right: -14vw; top: 3vh; border-radius: 50%;
+  background: var(--bm), var(--b1); animation: bauKreis 60s ease-in-out infinite alternate; }
+:root[data-theme="bauhaus"] .sky::after { content: ""; position: absolute; width: 26vw; max-width: 170px; aspect-ratio: 1; right: 5vw; top: 11vh;
+  background: var(--b2); clip-path: var(--f2); mix-blend-mode: var(--bmix); animation: bauForm 60s ease-in-out infinite alternate; }
+:root[data-theme="bauhaus"][data-sky="nacht-klar"] .sky::after { width: 56vw; max-width: 360px; right: -4vw; top: 0; }   /* Mondsichel */
+:root[data-theme="bauhaus"][data-sky="nacht-schnee"] .sky::after, :root[data-theme="bauhaus"][data-sky="schnee"] .sky::after { width: 12vw; right: 5vw; top: 15vh; }
+@keyframes bauKreis { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-3vw, 2vh, 0); } }
+@keyframes bauForm { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(2vw, -1vh, 0) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="bauhaus"] .sky::before, :root[data-theme="bauhaus"] .sky::after { animation: none; } }
+/* Kopf: links, grosse schwarze Zahl, Wetterlage als schwarzer Balken, Ort als Etikett */
+:root[data-theme="bauhaus"] .hero { align-items: flex-start; text-align: left; padding-left: 2px; }
+:root[data-theme="bauhaus"] .hero .temp { font-family: var(--poster); font-weight: 800; font-size: 164px; letter-spacing: -.085em; line-height: .86; text-shadow: none; padding-left: 0; margin: 6px 0 4px -8px; }
+:root[data-theme="bauhaus"] .hero .temp sup { font-weight: 800; }
+:root[data-theme="bauhaus"] .hero .cond { font-family: var(--poster); font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--creme);
+  background: var(--schwarz); border-radius: 0; padding: 7px 12px; margin: 4px 0 8px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="bauhaus"] .hero .cond svg { display: none; }
+:root[data-theme="bauhaus"] .hero .range { font-family: var(--poster); font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+:root[data-theme="bauhaus"] .hero .loc { border-radius: 0; background: var(--panel); color: var(--schwarz); box-shadow: inset 0 0 0 2px var(--schwarz); -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-family: var(--poster); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="bauhaus"] .mess { color: var(--soft); }
+/* Karten: Papier, kantig, oben ein schwarzer Balken, ohne Glas und Schatten */
+:root[data-theme="bauhaus"] .card { border-radius: 0; border: 0; border-top: 3px solid var(--schwarz); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="bauhaus"] .card::before, :root[data-theme="bauhaus"] .dayrow::before { display: none; }
+:root[data-theme="bauhaus"] .card h2, :root[data-theme="bauhaus"] .card h3 { font-family: var(--poster); font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--ink); }
+/* Ueberschriften mit wechselnder Grundform: rotes Quadrat, gelber Kreis, blaues Dreieck */
+:root[data-theme="bauhaus"] .card h2::before { width: 10px; height: 10px; border-radius: 0; background: var(--rot); box-shadow: none; }
+:root[data-theme="bauhaus"] #cards > .card:nth-child(3n+2) h2::before { border-radius: 50%; background: var(--gelb); }
+:root[data-theme="bauhaus"] #cards > .card:nth-child(3n) h2::before { background: var(--blau); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+:root[data-theme="bauhaus"] .card .lead { font-family: var(--poster); font-weight: 800; letter-spacing: -.02em; }
+/* Zusammenfassung als Farbblock je Wetter */
+:root[data-theme="bauhaus"] .summary { background: var(--b3); color: var(--b3t); border-top-color: var(--b3); }
+:root[data-theme="bauhaus"] .summary .satz { font-family: var(--poster); font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+:root[data-theme="bauhaus"] .summary .big { background: var(--panel); border-radius: 50%; padding: 8px; flex-basis: 56px; height: 56px; box-sizing: border-box; }
+/* Kacheln, Tage, Stunden, Schalter: eckig, auf Papier */
+:root[data-theme="bauhaus"] .tile { border-radius: 0; background: rgba(23,22,21,.05); box-shadow: none; }
+:root[data-theme="bauhaus"] .tile .v { font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .dayrow, :root[data-theme="bauhaus"] .dayrow.open { border-radius: 0; }
+:root[data-theme="bauhaus"] .dayrow { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.035); }
+:root[data-theme="bauhaus"] .dayrow.open { box-shadow: inset 4px 0 0 var(--rot); background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.06); }
+:root[data-theme="bauhaus"] .dayrow.open .day .n { color: var(--ink); }
+:root[data-theme="bauhaus"] .day .n { font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .day .bar { background: rgba(23,22,21,.1); }
+:root[data-theme="bauhaus"] .day .bar, :root[data-theme="bauhaus"] .day .bar b { border-radius: 0; box-shadow: none; }
+:root[data-theme="bauhaus"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
+:root[data-theme="bauhaus"] .day .bar .jetzt { background: var(--schwarz); border-radius: 0; box-shadow: 0 0 0 2px var(--panel); }
+:root[data-theme="bauhaus"] .hours { border-radius: 0; background: rgba(23,22,21,.03); }
+:root[data-theme="bauhaus"] .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root[data-theme="bauhaus"] .hour.now { background: rgba(23,22,21,.08); box-shadow: inset 0 3px 0 var(--schwarz); }
+:root[data-theme="bauhaus"] .hour .t { text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
+:root[data-theme="bauhaus"] .seg { border-radius: 0; background: rgba(23,22,21,.07); box-shadow: none; }
+:root[data-theme="bauhaus"] .seg button { border-radius: 0; }
+:root[data-theme="bauhaus"] .seg button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); box-shadow: none; }
+:root[data-theme="bauhaus"] .chips button, :root[data-theme="bauhaus"] .feedbtn, :root[data-theme="bauhaus"] .place .standort { border-radius: 0; }
+:root[data-theme="bauhaus"] .chips button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); }
+/* Ortsblatt, Aktualisieren und Startbild hell */
+:root[data-theme="bauhaus"] #orte { background: rgba(23,22,21,.35); }
+:root[data-theme="bauhaus"] #orte .blatt { background: var(--panel); color: var(--ink); border-radius: 0; border-top: 4px solid var(--schwarz); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+:root[data-theme="bauhaus"] #orte h2 { color: var(--ink); font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] #orte .zeile { border-top-color: var(--line); }
+:root[data-theme="bauhaus"] #orte .zeile button { color: var(--ink); }
+:root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x { color: var(--soft); }
+:root[data-theme="bauhaus"] #orte .zeile .w.aktiv { color: var(--rot); }
+:root[data-theme="bauhaus"] #orte .zeile .merk { color: var(--blau); }
+:root[data-theme="bauhaus"] #orte input { color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
+:root[data-theme="bauhaus"] #orte input::placeholder { color: rgba(23,22,21,.45); }
+:root[data-theme="bauhaus"] #orte .zu { background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
+:root[data-theme="bauhaus"] #ptr { background: var(--schwarz); border-color: transparent; border-radius: 0; }
+:root[data-theme="bauhaus"] #splash { background: var(--creme); color: var(--schwarz); }
+:root[data-theme="bauhaus"] #splash p { color: var(--soft); }
+:root[data-theme="bauhaus"] #splash img { border-radius: 0; box-shadow: none; }
+:root[data-theme="bauhaus"] #splash .ring { border-color: rgba(23,22,21,.2); border-top-color: var(--schwarz); border-radius: 0; }
+:root[data-theme="bauhaus"] #splash button { background: var(--schwarz); color: var(--creme); border-radius: 0; }
 </style>
 </head>
 <body>
-<script>try { var t = localStorage.getItem("thema"); if (t !== "wetter") document.documentElement.dataset.theme = t === "gigio" || t === "dark" ? "dark" : "modern"; } catch (e) { document.documentElement.dataset.theme = "modern"; }</script>
+<script>try { var t = localStorage.getItem("thema"); if (t !== "wetter") document.documentElement.dataset.theme = t === "gigio" || t === "dark" || t === "bauhaus" ? "bauhaus" : "modern"; } catch (e) { document.documentElement.dataset.theme = "modern"; }</script>
 <div class="sky"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="splash"><div><img src="icon-180.png" alt=""><h1>GigioWetter</h1><p id="splashText">Wetter wird geladen …</p><div class="ring"></div><button type="button" id="splashBtn">Noch einmal versuchen</button></div></div>
@@ -552,17 +628,17 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   </section>
   <section class="card summary" aria-label="Zusammenfassung"><div class="big" id="icon"></div><p class="satz" id="satz"></p></section>
   <div id="cards"></div>
-  <section class="card thema"><span>Aussehen<small>Hintergrund der App</small></span><div class="seg" id="thema" role="group" aria-label="Aussehen"><button type="button" data-thema="modern">Modern</button><button type="button" data-thema="wetter">Klassisch</button><button type="button" data-thema="dark">Dark</button></div></section>
+  <section class="card thema"><span>Aussehen<small>Hintergrund der App</small></span><div class="seg" id="thema" role="group" aria-label="Aussehen"><button type="button" data-thema="modern">Modern</button><button type="button" data-thema="wetter">Klassisch</button><button type="button" data-thema="bauhaus">Bauhaus</button></div></section>
   <section class="card catmode"><label for="catmode">Gigio Mode<small>Gigio wohnt auf der Seite</small></label><button type="button" class="feedbtn" id="feedbtn" aria-label="Gigio füttern"><span>Füttern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h17l-1.6 5.2a2 2 0 0 1-1.9 1.4H7a2 2 0 0 1-1.9-1.4z"/><circle cx="9" cy="10.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.6" cy="10.6" r="1.2" fill="currentColor" stroke="none"/></svg></button><input type="checkbox" id="catmode" role="switch"></section>
   <div class="place"><div class="ort" id="ort"></div><div class="stand" id="stand"></div><div id="standortHilfe"></div></div>
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612091722"></script>
-<script src="gigio.js?v=202612091722"></script>
+<script src="daten.js?v=202612111807"></script>
+<script src="gigio.js?v=202612111807"></script>
 <script>
-const VERSION = "202612091722";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.90";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612111807";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.51";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -1052,7 +1128,7 @@ $("ortSuche").onkeydown = e => { if (e.key === "Enter") { clearTimeout(suchT); s
 
 /* ---------- Himmel Animation (Canvas) ---------- */
 const cv = $("fx"), cx = cv.getContext("2d");
-let fx = "", parts = [], raf = 0, W = 0, H = 0, flash = 0, fxHell = false, fxLetzt = 0, scrollZeit = -1e9, fxTempo = 1;   // fxTempo: in Dark langsamer
+let fx = "", parts = [], raf = 0, W = 0, H = 0, flash = 0, fxHell = false, fxLetzt = 0, scrollZeit = -1e9, fxTempo = 1, fxBau = false;   // fxBau: Bauhaus, Teilchen dunkel auf Papier
 // Beim Scrollen kurz anhalten: die Glaskarten muessen dann nicht bei jedem Bild neu weichgezeichnet werden
 // Beim Scrollen laeuft die Animation weiter, die Teilchen wandern je nach Tiefe mit (nahe Flocken schneller als ferne)
 let scrollAlt = scrollY;
@@ -1090,8 +1166,8 @@ function frame(t) {
   const k = (t && fxLetzt ? Math.min(3, (t - fxLetzt) / 16.7) : 1) * fxTempo; fxLetzt = t;      // Bewegung je Bild an die vergangene Zeit anpassen
   cx.clearRect(0, 0, W, H);
   const light = fxHell;
-  const ink = light ? "40,60,80" : "255,255,255";
-  if (fx === "sun") {
+  const ink = fxBau ? "23,22,21" : light ? "40,60,80" : "255,255,255";
+  if (fx === "sun" && !fxBau) {
     const k = 1 + Math.sin(t / 2400) * .04, g = cx.createRadialGradient(W * .86, 60, 0, W * .86, 60, 300 * k);
     g.addColorStop(0, "rgba(255,236,160,.75)"); g.addColorStop(.25, "rgba(255,226,140,.28)"); g.addColorStop(1, "rgba(255,226,140,0)");
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
@@ -1102,7 +1178,7 @@ function frame(t) {
     cx.stroke();
     if (fx === "storm") { if (!still && Math.random() < .004 * k) flash = 1; if (flash > .02) { cx.fillStyle = `rgba(255,255,230,${flash * .35})`; cx.fillRect(0, 0, W, H); flash *= Math.pow(.86, k); } }
   }
-  if (fx === "wind") {
+  if (fx === "wind" && !fxBau) {
     cx.lineCap = "round"; cx.lineJoin = "round";
     for (const p of parts) {
       if (p.blatt) {                                   // Blatt: wellig fliegen und dabei taumeln
@@ -1129,11 +1205,11 @@ function frame(t) {
     }
   }
   if (fx === "snow") {
-    cx.fillStyle = light ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.8)";
+    cx.fillStyle = fxBau ? "rgba(29,79,158,.6)" : light ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.8)";
     for (const p of parts) { cx.beginPath(); cx.globalAlpha = .45 + .55 * p.z; cx.arc(p.x + Math.sin(t / 900 + p.p) * 8 * p.z, p.y, p.r, 0, 7); cx.fill(); cx.globalAlpha = 1; p.y += p.v * k; if (p.y > H + 4) { p.y = -4; p.x = rnd(0, W); } }
   }
-  if (fx === "stars") for (const p of parts) { cx.fillStyle = `rgba(255,255,255,${.45 + Math.sin(t / 700 + p.p) * .35})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
-  if (fx === "clouds" || fx === "fog") for (const p of parts) {
+  if (fx === "stars") for (const p of parts) { cx.fillStyle = `rgba(${fxBau ? "23,22,21" : "255,255,255"},${.45 + Math.sin(t / 700 + p.p) * .35})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
+  if ((fx === "clouds" || fx === "fog") && !fxBau) for (const p of parts) {
     const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
     g.addColorStop(0, `rgba(255,255,255,${p.a})`); g.addColorStop(1, "rgba(255,255,255,0)");
     cx.fillStyle = g; cx.save(); cx.translate(0, p.y * .45); cx.scale(1, .55); cx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); cx.restore();
@@ -1278,14 +1354,14 @@ function setzeThema(t) {
   try { localStorage.setItem("thema", t); } catch (e) {}
   document.querySelectorAll("#thema button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.thema === t)));
   const cs = getComputedStyle(document.documentElement); $("themecolor").content = cs.getPropertyValue("--sky-a").trim(); fxHell = cs.colorScheme === "light";
-  fxTempo = t === "dark" ? .5 : 1;
+  fxBau = t === "bauhaus";
 }
 // Wechsel des Aussehens kurz ueberblenden, wo der Browser das kann (Safari ab iOS 18), sonst sofort
 $("thema").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
   if (document.startViewTransition && !RUHIG.matches) document.startViewTransition(() => setzeThema(b.dataset.thema)); else setzeThema(b.dataset.thema);
 };
-setzeThema((() => { try { const t = localStorage.getItem("thema"); return t === "gigio" ? "dark" : ["wetter", "dark", "modern"].includes(t) ? t : "modern"; } catch (e) { return "modern"; } })());   // frueheres "Kraeftig" wird zu Modern, "Gigio Fell" zu Dark
+setzeThema((() => { try { const t = localStorage.getItem("thema"); return t === "gigio" || t === "dark" ? "bauhaus" : ["wetter", "bauhaus", "modern"].includes(t) ? t : "modern"; } catch (e) { return "modern"; } })());   // frueheres "Kraeftig" wird zu Modern, "Gigio Fell" zu Dark
 
 /* ---------- Gigio Mode ---------- */
 const schalter = $("catmode");
