@@ -109,7 +109,7 @@ const SF = K ? {
   semiboldSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
   boldSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
   mediumSystemFont: s => kf("DINCondensed-Bold", s * 1.18, Font.boldSystemFont(s)),
-  systemFont: s => kf("AvenirNextCondensed-DemiBold", s * 1.04, Font.mediumSystemFont(s)),
+  systemFont: s => kf("AvenirNextCondensed-DemiBold", s * .98, Font.mediumSystemFont(s)),
 } : Font;
 
 /* ---------- Farben und Symbole ---------- */
@@ -187,7 +187,7 @@ function kosmosBild(sky, bw, bh) {
   // Verlauf, nach unten etwas dunkler (dort stehen die Tage); in einem Zug gemalt, damit keine Streifen entstehen
   const N = 60; for (let i = 0; i < N; i++) { const k = i / (N - 1); dc.setFillColor(farbe(mischHex(mischHex(h0, h1, k), "#05081a", Math.max(0, k - .35) * .45))); dc.fillRect(new Rect(0, bh * i / N, bw, bh / N + 1)); }
   // Planet zwischen Temperatur und Sonnenzeiten, damit keine Schrift darauf liegt; im kleinen Widget oben rechts in der Ecke
-  const r = FAMILIE === "small" ? bw * .2 : bw * .145, cx = FAMILIE === "small" ? bw * .86 : bw * .57, cy = FAMILIE === "small" ? bh * .14 : FAMILIE === "medium" ? bh * .3 : bh * .1;
+  const r = FAMILIE === "small" ? bw * .2 : bw * .118, cx = FAMILIE === "small" ? bw * .86 : bw * .57, cy = FAMILIE === "small" ? bh * .14 : FAMILIE === "medium" ? bh * .3 : r * 1.3;
   const pa = FAMILIE === "large" ? 1 : .6;   // im kleinen und mittleren Widget liegt Schrift ueber dem Planeten: dort gedaempft
   // Strahlenkranz aus dem Planeten
   const R = Math.hypot(bw, bh) * 1.1;
@@ -200,7 +200,7 @@ function kosmosBild(sky, bw, bh) {
   if (sterne) { const st = [[.06,.08],[.3,.05],[.47,.16],[.12,.33],[.55,.42],[.9,.55],[.2,.62],[.7,.72],[.4,.86],[.93,.9],[.62,.06],[.82,.38]];
     st.forEach(([x, y], i) => kreis(dc, x * bw, y * bh, i % 3 ? 1 : 1.6, new Color("#efe2c4", sterne * .9))); }
   // Umlaufbahn (gestrichelt, schraeg) und Sputnik
-  const bahn = t => { const a = -16 * Math.PI / 180, ex = Math.cos(t) * r * 1.9, ey = Math.sin(t) * r * .55; return [cx + ex * Math.cos(a) - ey * Math.sin(a), cy + ex * Math.sin(a) + ey * Math.cos(a)]; };
+  const bahn = t => { const a = -16 * Math.PI / 180, ex = Math.cos(t) * r * 1.6, ey = Math.sin(t) * r * .5; return [cx + ex * Math.cos(a) - ey * Math.sin(a), cy + ex * Math.sin(a) + ey * Math.cos(a)]; };
   for (let t = 0; t < Math.PI * 2; t += .12) { const [x1, y1] = bahn(t), [x2, y2] = bahn(t + .05); linie(dc, x1, y1, x2, y2, new Color("#efe2c4", .6), 1); }
   // Planet mit Gradnetz
   kreis(dc, cx, cy, r, farbe(pl, pa));
@@ -210,7 +210,7 @@ function kosmosBild(sky, bw, bh) {
   [-.48, 0, .48].forEach(k => { const y = cy + k * r, hb = Math.sqrt(r * r - (k * r) ** 2); linie(dc, cx - hb, y, cx + hb, y, new Color(netz, .55), 1.6); });
   // vordere Haelfte der Bahn ueber dem Planeten, Sputnik vorne links
   for (let t = 0; t < Math.PI; t += .12) { const [x1, y1] = bahn(t), [x2, y2] = bahn(t + .05); linie(dc, x1, y1, x2, y2, new Color("#efe2c4", .75), 1); }
-  const [sx, sy] = bahn(2.35);
+  const [sx, sy] = bahn(5.4);
   [[-15, -5], [-16, -1], [-15, 3], [-13, 7]].forEach(([dx, dy]) => linie(dc, sx, sy, sx + dx, sy + dy, farbe("#efe2c4"), 1));
   kreis(dc, sx, sy, 4, farbe("#d8d6cf"));
   // roter Stern mit Goldrand oben links am Planeten
@@ -279,7 +279,7 @@ function plakatTemp(t) {                   // Kosmos: roter Versatzschatten wie 
 }
 function tempBox(stack, t) {
   const b = stack.addStack(); b.size = new Size(52, 22); b.cornerRadius = K ? 2 : 7; b.backgroundColor = tempFarbe(t); b.centerAlignContent();
-  b.addSpacer(); text(b, grad(t), SF.semiboldRoundedSystemFont(17), farbe("#10202a")); b.addSpacer();
+  b.addSpacer(); const tt = text(b, grad(t), K ? kf("Futura-CondensedExtraBold", 17, Font.boldSystemFont(16)) : SF.semiboldRoundedSystemFont(17), farbe("#10202a")); if (K) tt.shadowColor = new Color("#000000", 0); b.addSpacer();
 }
 
 
@@ -437,7 +437,7 @@ function gross() {
   // Zusammenfassung wie in der App (der Nowcast steckt schon drin), ohne den Satz zur Temperatur (steht in den Kaestchen)
   const teile = (h.satz || "").split(/(?<=\.)\s+/);
   const satz = teile.filter(x => !/^(Höchstwert|Die Temperatur|Bis Mitternacht kühlt|In der Nacht kühlt)/i.test(x)).join(" ");
-  const satzS = w.addStack(); satzS.size = new Size(0, 34); satzS.layoutVertically();      // feste Hoehe: zwei Zeilen sind immer sicher
+  const satzS = w.addStack(); satzS.size = new Size(0, K ? 37 : 34); satzS.layoutVertically();      // feste Hoehe: zwei Zeilen sind immer sicher
   text(satzS, satz, SF.systemFont(13.5), SOFT, { zeilen: 2, skala: .8 });
   w.addSpacer(5);
 
