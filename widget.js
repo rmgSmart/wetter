@@ -272,7 +272,7 @@ function erdeMalen(dc, sky, cx, cy, r, pa = 1) {
   if (sky === "heiter") { const [x, y] = P(372, 222); kreis(dc, x, y, 44 * q, farbe("#f4cf6a", pa)); }
   if (sky === "hitze") { kreis(dc, cx, cy, 114 * q, farbe("#f6b13d", pa)); kreis(dc, cx, cy, 100 * q, farbe("#f8c25a", pa)); }
   // Erde
-  const [oz, la, wu] = sky === "hitze" ? ["#c46a26", "#e3b25a", "#f4cf6a"] : sky === "nebel" ? ["#6f8a9a", "#a9b294", "#c9b48a"] : schnee ? ["#3a7ca5", "#e9e4d6", "#e9e4d6"] : ["#3a7ca5", "#8fae6a", "#d9a441"];
+  const [oz, la, wu] = sky === "hitze" ? ["#c46a26", "#e3b25a", "#f4cf6a"] : sky === "nebel" ? ["#6f8a9a", "#a9b294", "#c9b48a"] : schnee ? ["#3a7ca5", "#e9e4d6", "#e9e4d6"] : ["#3a7ca5", "#56733c", "#d9a441"];
   kreis(dc, cx, cy, r * 1.05, new Color("#9fd0e6", .35 * pa));
   kreis(dc, cx, cy, r, farbe(oz, pa));
   fuell(geoPfad(ERDE.land, cx, cy, k), farbe(la, pa));
