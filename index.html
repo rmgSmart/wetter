@@ -559,38 +559,38 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="bauhaus"] .summary .satz { font-family: var(--poster); font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
 :root[data-theme="bauhaus"] .summary .big { background: var(--panel); border-radius: 50%; padding: 8px; flex-basis: 56px; height: 56px; box-sizing: border-box; }
 /* Kacheln, Tage, Stunden, Schalter: eckig, auf Papier */
-:root[data-theme="bauhaus"] .tile,:root[data-theme="kosmos"] .tile { border-radius: 0; background: rgba(23,22,21,.05); box-shadow: none; }
-:root[data-theme="bauhaus"] .tile .v,:root[data-theme="kosmos"] .tile .v { font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] .dayrow, :root[data-theme="bauhaus"] .dayrow.open,:root[data-theme="kosmos"] .dayrow, :root[data-theme="kosmos"] .dayrow.open { border-radius: 0; }
-:root[data-theme="bauhaus"] .dayrow,:root[data-theme="kosmos"] .dayrow { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.035); }
-:root[data-theme="bauhaus"] .dayrow.open,:root[data-theme="kosmos"] .dayrow.open { box-shadow: inset 4px 0 0 var(--rot); background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.06); }
-:root[data-theme="bauhaus"] .dayrow.open .day .n,:root[data-theme="kosmos"] .dayrow.open .day .n { color: var(--ink); }
-:root[data-theme="bauhaus"] .day .n,:root[data-theme="kosmos"] .day .n { font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] .day .bar,:root[data-theme="kosmos"] .day .bar { background: rgba(23,22,21,.1); }
-:root[data-theme="bauhaus"] .day .bar, :root[data-theme="bauhaus"] .day .bar b,:root[data-theme="kosmos"] .day .bar, :root[data-theme="kosmos"] .day .bar b { border-radius: 0; box-shadow: none; }
-:root[data-theme="bauhaus"] .day .bar b,:root[data-theme="kosmos"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
-:root[data-theme="bauhaus"] .day .bar .jetzt,:root[data-theme="kosmos"] .day .bar .jetzt { background: var(--schwarz); border-radius: 0; box-shadow: 0 0 0 2px var(--panel); }
-:root[data-theme="bauhaus"] .hours,:root[data-theme="kosmos"] .hours { border-radius: 0; background: rgba(23,22,21,.03); }
-:root[data-theme="bauhaus"] .hour,:root[data-theme="kosmos"] .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15))); }
-:root[data-theme="bauhaus"] .hour.now,:root[data-theme="kosmos"] .hour.now { background: rgba(23,22,21,.08); box-shadow: inset 0 3px 0 var(--schwarz); }
-:root[data-theme="bauhaus"] .hour .t,:root[data-theme="kosmos"] .hour .t { text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
-:root[data-theme="bauhaus"] .seg,:root[data-theme="kosmos"] .seg { border-radius: 0; background: rgba(23,22,21,.07); box-shadow: none; }
-:root[data-theme="bauhaus"] .seg button,:root[data-theme="kosmos"] .seg button { border-radius: 0; }
-:root[data-theme="bauhaus"] .seg button[aria-pressed="true"],:root[data-theme="kosmos"] .seg button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); box-shadow: none; }
-:root[data-theme="bauhaus"] .chips button, :root[data-theme="bauhaus"] .feedbtn, :root[data-theme="bauhaus"] .place .standort,:root[data-theme="kosmos"] .chips button, :root[data-theme="kosmos"] .feedbtn, :root[data-theme="kosmos"] .place .standort { border-radius: 0; }
-:root[data-theme="bauhaus"] .chips button[aria-pressed="true"],:root[data-theme="kosmos"] .chips button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); }
+:root[data-theme="bauhaus"] .tile{ border-radius: 0; background: rgba(23,22,21,.05); box-shadow: none; }
+:root[data-theme="bauhaus"] .tile .v{ font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .dayrow, :root[data-theme="bauhaus"] .dayrow.open{ border-radius: 0; }
+:root[data-theme="bauhaus"] .dayrow{ background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.035); }
+:root[data-theme="bauhaus"] .dayrow.open{ box-shadow: inset 4px 0 0 var(--rot); background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.06); }
+:root[data-theme="bauhaus"] .dayrow.open .day .n{ color: var(--ink); }
+:root[data-theme="bauhaus"] .day .n{ font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .day .bar{ background: rgba(23,22,21,.1); }
+:root[data-theme="bauhaus"] .day .bar, :root[data-theme="bauhaus"] .day .bar b{ border-radius: 0; box-shadow: none; }
+:root[data-theme="bauhaus"] .day .bar b{ background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
+:root[data-theme="bauhaus"] .day .bar .jetzt{ background: var(--schwarz); border-radius: 0; box-shadow: 0 0 0 2px var(--panel); }
+:root[data-theme="bauhaus"] .hours{ border-radius: 0; background: rgba(23,22,21,.03); }
+:root[data-theme="bauhaus"] .hour{ background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root[data-theme="bauhaus"] .hour.now{ background: rgba(23,22,21,.08); box-shadow: inset 0 3px 0 var(--schwarz); }
+:root[data-theme="bauhaus"] .hour .t{ text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
+:root[data-theme="bauhaus"] .seg{ border-radius: 0; background: rgba(23,22,21,.07); box-shadow: none; }
+:root[data-theme="bauhaus"] .seg button{ border-radius: 0; }
+:root[data-theme="bauhaus"] .seg button[aria-pressed="true"]{ background: var(--schwarz); color: var(--creme); box-shadow: none; }
+:root[data-theme="bauhaus"] .chips button, :root[data-theme="bauhaus"] .feedbtn, :root[data-theme="bauhaus"] .place .standort{ border-radius: 0; }
+:root[data-theme="bauhaus"] .chips button[aria-pressed="true"]{ background: var(--schwarz); color: var(--creme); }
 /* Ortsblatt, Aktualisieren und Startbild hell */
-:root[data-theme="bauhaus"] #orte,:root[data-theme="kosmos"] #orte { background: rgba(23,22,21,.35); }
-:root[data-theme="bauhaus"] #orte .blatt,:root[data-theme="kosmos"] #orte .blatt { background: var(--panel); color: var(--ink); border-radius: 0; border-top: 4px solid var(--schwarz); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
-:root[data-theme="bauhaus"] #orte h2,:root[data-theme="kosmos"] #orte h2 { color: var(--ink); font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] #orte .zeile,:root[data-theme="kosmos"] #orte .zeile { border-top-color: var(--line); }
-:root[data-theme="bauhaus"] #orte .zeile button,:root[data-theme="kosmos"] #orte .zeile button { color: var(--ink); }
-:root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x,:root[data-theme="kosmos"] #orte .zeile .w small, :root[data-theme="kosmos"] #orte .info, :root[data-theme="kosmos"] #orte .zeile .x { color: var(--soft); }
-:root[data-theme="bauhaus"] #orte .zeile .w.aktiv,:root[data-theme="kosmos"] #orte .zeile .w.aktiv { color: var(--rot); }
-:root[data-theme="bauhaus"] #orte .zeile .merk,:root[data-theme="kosmos"] #orte .zeile .merk { color: var(--blau); }
-:root[data-theme="bauhaus"] #orte input,:root[data-theme="kosmos"] #orte input { color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
-:root[data-theme="bauhaus"] #orte input::placeholder,:root[data-theme="kosmos"] #orte input::placeholder { color: rgba(23,22,21,.45); }
-:root[data-theme="bauhaus"] #orte .zu,:root[data-theme="kosmos"] #orte .zu { background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
+:root[data-theme="bauhaus"] #orte{ background: rgba(23,22,21,.35); }
+:root[data-theme="bauhaus"] #orte .blatt{ background: var(--panel); color: var(--ink); border-radius: 0; border-top: 4px solid var(--schwarz); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+:root[data-theme="bauhaus"] #orte h2{ color: var(--ink); font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] #orte .zeile{ border-top-color: var(--line); }
+:root[data-theme="bauhaus"] #orte .zeile button{ color: var(--ink); }
+:root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x{ color: var(--soft); }
+:root[data-theme="bauhaus"] #orte .zeile .w.aktiv{ color: var(--rot); }
+:root[data-theme="bauhaus"] #orte .zeile .merk{ color: var(--blau); }
+:root[data-theme="bauhaus"] #orte input{ color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
+:root[data-theme="bauhaus"] #orte input::placeholder{ color: rgba(23,22,21,.45); }
+:root[data-theme="bauhaus"] #orte .zu{ background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
 :root[data-theme="bauhaus"] #ptr { background: var(--schwarz); border-color: transparent; border-radius: 0; }
 :root[data-theme="bauhaus"] #splash { background: var(--creme); color: var(--schwarz); }
 :root[data-theme="bauhaus"] #splash p { color: var(--soft); }
@@ -604,9 +604,8 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 @font-face { font-family: "Russo One"; src: url("russo-one.woff2") format("woff2"); font-display: swap; }
 :root[data-theme="kosmos"] {
   color-scheme: dark; --creme: #efe2c4; --schwarz: #1a1d2e; --rot: #c8242b; --gelb: #e3a83b; --blau: #1f4f8a;
-  --ink: var(--schwarz); --soft: rgba(26,29,46,.68); --panel: #ece0c2; --line: rgba(26,29,46,.16);
-  --accent: var(--rot); --wet: var(--blau); --glass-edge: transparent; --lift: rgba(26,29,46,.06);
-  --wolke: #9b978f; --wolke2: #6f6c68; --wolke3: #6d6a95; --tropfen: var(--blau); --flocke: var(--blau);
+  --ink: var(--creme); --soft: rgba(239,226,196,.7); --panel: #141c38; --line: rgba(239,226,196,.14);
+  --accent: #e0782c; --wet: #7fb4ff; --glass-edge: transparent; --lift: rgba(255,255,255,.06);
   --kosmo: "Russo One", "Arial Black", Impact, sans-serif;
   --kh: #0b1430; --kt: #1d3466; --kr: rgba(227,168,59,.1); --kp: var(--creme); --kg: #8c8778; --ks: 1;
   --sky-a: var(--kh); --sky-b: var(--kt);
@@ -657,16 +656,16 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="kosmos"] .mess { color: rgba(239,226,196,.8); }
 /* Instrumententafeln: Blech in Creme, schwarzer Rahmen, vier Nieten, nummerierte Plakette */
 :root[data-theme="kosmos"] #cards { counter-reset: tafel; }
-:root[data-theme="kosmos"] .card { border-radius: 6px; border: 2px solid var(--schwarz); border-top: 2px solid var(--schwarz); box-shadow: 0 4px 0 rgba(5,8,20,.55); -webkit-backdrop-filter: none; backdrop-filter: none;
-  background: radial-gradient(circle at 9px 9px, #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) 9px, #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px),
-    radial-gradient(circle at 9px calc(100% - 9px), #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px),
-    linear-gradient(180deg, #efe3c7, #e3d4b0); }
-:root[data-theme="kosmos"] .card h2, :root[data-theme="kosmos"] .card h3 { font-family: var(--kosmo); font-weight: 400; font-size: 12px; letter-spacing: .14em; color: var(--creme);
-  background: var(--schwarz); width: fit-content; padding: 5px 10px 4px; border-radius: 2px; }
+:root[data-theme="kosmos"] .card { border-radius: 6px; border: 2px solid #070a18; border-top: 2px solid #070a18; box-shadow: 0 4px 0 rgba(5,8,20,.55), inset 0 1px 0 rgba(239,226,196,.12); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(circle at 9px 9px, rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) 9px, rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px),
+    radial-gradient(circle at 9px calc(100% - 9px), rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px),
+    linear-gradient(180deg, #1b2548, #111834); }
+:root[data-theme="kosmos"] .card h2, :root[data-theme="kosmos"] .card h3 { font-family: var(--kosmo); font-weight: 400; font-size: 12px; letter-spacing: .14em; color: var(--schwarz);
+  background: linear-gradient(180deg, #f0c766, #c9932e); box-shadow: 0 2px 0 #6f5320; width: fit-content; padding: 5px 10px 4px; border-radius: 2px; }
 :root[data-theme="kosmos"] .card h2 { counter-increment: tafel; }
-:root[data-theme="kosmos"] .card h2::before { content: "№ " counter(tafel, decimal-leading-zero); width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; color: var(--gelb); margin-right: 8px; letter-spacing: .04em; }
+:root[data-theme="kosmos"] .card h2::before { content: "№ " counter(tafel, decimal-leading-zero); width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; color: #8a1a1e; margin-right: 8px; letter-spacing: .04em; }
 :root[data-theme="kosmos"] .card .lead, :root[data-theme="kosmos"] .tile .v, :root[data-theme="kosmos"] .day .n { font-family: var(--kosmo); font-weight: 400; letter-spacing: .01em; }
-:root[data-theme="kosmos"] .tile { border-radius: 3px; background: rgba(26,29,46,.06); box-shadow: inset 0 0 0 1px rgba(26,29,46,.16), inset 0 2px 3px rgba(26,29,46,.12); }
+:root[data-theme="kosmos"] .tile { border-radius: 3px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(239,226,196,.12), inset 0 2px 4px rgba(0,0,0,.35); }
 :root[data-theme="kosmos"] .dayrow, :root[data-theme="kosmos"] .dayrow.open, :root[data-theme="kosmos"] .hours, :root[data-theme="kosmos"] .seg, :root[data-theme="kosmos"] .seg button { border-radius: 3px; }
 :root[data-theme="kosmos"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
 /* Zusammenfassung als Funktafel in Rot */
@@ -744,11 +743,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612121810"></script>
-<script src="gigio.js?v=202612121810"></script>
+<script src="daten.js?v=202612121814"></script>
+<script src="gigio.js?v=202612121814"></script>
 <script>
-const VERSION = "202612121810";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.101";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612121814";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.102";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
