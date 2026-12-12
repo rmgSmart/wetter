@@ -559,49 +559,139 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="bauhaus"] .summary .satz { font-family: var(--poster); font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
 :root[data-theme="bauhaus"] .summary .big { background: var(--panel); border-radius: 50%; padding: 8px; flex-basis: 56px; height: 56px; box-sizing: border-box; }
 /* Kacheln, Tage, Stunden, Schalter: eckig, auf Papier */
-:root[data-theme="bauhaus"] .tile { border-radius: 0; background: rgba(23,22,21,.05); box-shadow: none; }
-:root[data-theme="bauhaus"] .tile .v { font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] .dayrow, :root[data-theme="bauhaus"] .dayrow.open { border-radius: 0; }
-:root[data-theme="bauhaus"] .dayrow { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.035); }
-:root[data-theme="bauhaus"] .dayrow.open { box-shadow: inset 4px 0 0 var(--rot); background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.06); }
-:root[data-theme="bauhaus"] .dayrow.open .day .n { color: var(--ink); }
-:root[data-theme="bauhaus"] .day .n { font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] .day .bar { background: rgba(23,22,21,.1); }
-:root[data-theme="bauhaus"] .day .bar, :root[data-theme="bauhaus"] .day .bar b { border-radius: 0; box-shadow: none; }
-:root[data-theme="bauhaus"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
-:root[data-theme="bauhaus"] .day .bar .jetzt { background: var(--schwarz); border-radius: 0; box-shadow: 0 0 0 2px var(--panel); }
-:root[data-theme="bauhaus"] .hours { border-radius: 0; background: rgba(23,22,21,.03); }
-:root[data-theme="bauhaus"] .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15))); }
-:root[data-theme="bauhaus"] .hour.now { background: rgba(23,22,21,.08); box-shadow: inset 0 3px 0 var(--schwarz); }
-:root[data-theme="bauhaus"] .hour .t { text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
-:root[data-theme="bauhaus"] .seg { border-radius: 0; background: rgba(23,22,21,.07); box-shadow: none; }
-:root[data-theme="bauhaus"] .seg button { border-radius: 0; }
-:root[data-theme="bauhaus"] .seg button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); box-shadow: none; }
-:root[data-theme="bauhaus"] .chips button, :root[data-theme="bauhaus"] .feedbtn, :root[data-theme="bauhaus"] .place .standort { border-radius: 0; }
-:root[data-theme="bauhaus"] .chips button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); }
+:root[data-theme="bauhaus"] .tile,:root[data-theme="kosmos"] .tile { border-radius: 0; background: rgba(23,22,21,.05); box-shadow: none; }
+:root[data-theme="bauhaus"] .tile .v,:root[data-theme="kosmos"] .tile .v { font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .dayrow, :root[data-theme="bauhaus"] .dayrow.open,:root[data-theme="kosmos"] .dayrow, :root[data-theme="kosmos"] .dayrow.open { border-radius: 0; }
+:root[data-theme="bauhaus"] .dayrow,:root[data-theme="kosmos"] .dayrow { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.035); }
+:root[data-theme="bauhaus"] .dayrow.open,:root[data-theme="kosmos"] .dayrow.open { box-shadow: inset 4px 0 0 var(--rot); background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(23,22,21,.06); }
+:root[data-theme="bauhaus"] .dayrow.open .day .n,:root[data-theme="kosmos"] .dayrow.open .day .n { color: var(--ink); }
+:root[data-theme="bauhaus"] .day .n,:root[data-theme="kosmos"] .day .n { font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] .day .bar,:root[data-theme="kosmos"] .day .bar { background: rgba(23,22,21,.1); }
+:root[data-theme="bauhaus"] .day .bar, :root[data-theme="bauhaus"] .day .bar b,:root[data-theme="kosmos"] .day .bar, :root[data-theme="kosmos"] .day .bar b { border-radius: 0; box-shadow: none; }
+:root[data-theme="bauhaus"] .day .bar b,:root[data-theme="kosmos"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
+:root[data-theme="bauhaus"] .day .bar .jetzt,:root[data-theme="kosmos"] .day .bar .jetzt { background: var(--schwarz); border-radius: 0; box-shadow: 0 0 0 2px var(--panel); }
+:root[data-theme="bauhaus"] .hours,:root[data-theme="kosmos"] .hours { border-radius: 0; background: rgba(23,22,21,.03); }
+:root[data-theme="bauhaus"] .hour,:root[data-theme="kosmos"] .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root[data-theme="bauhaus"] .hour.now,:root[data-theme="kosmos"] .hour.now { background: rgba(23,22,21,.08); box-shadow: inset 0 3px 0 var(--schwarz); }
+:root[data-theme="bauhaus"] .hour .t,:root[data-theme="kosmos"] .hour .t { text-shadow: 0 0 3px var(--panel), 0 0 6px var(--panel); }
+:root[data-theme="bauhaus"] .seg,:root[data-theme="kosmos"] .seg { border-radius: 0; background: rgba(23,22,21,.07); box-shadow: none; }
+:root[data-theme="bauhaus"] .seg button,:root[data-theme="kosmos"] .seg button { border-radius: 0; }
+:root[data-theme="bauhaus"] .seg button[aria-pressed="true"],:root[data-theme="kosmos"] .seg button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); box-shadow: none; }
+:root[data-theme="bauhaus"] .chips button, :root[data-theme="bauhaus"] .feedbtn, :root[data-theme="bauhaus"] .place .standort,:root[data-theme="kosmos"] .chips button, :root[data-theme="kosmos"] .feedbtn, :root[data-theme="kosmos"] .place .standort { border-radius: 0; }
+:root[data-theme="bauhaus"] .chips button[aria-pressed="true"],:root[data-theme="kosmos"] .chips button[aria-pressed="true"] { background: var(--schwarz); color: var(--creme); }
 /* Ortsblatt, Aktualisieren und Startbild hell */
-:root[data-theme="bauhaus"] #orte { background: rgba(23,22,21,.35); }
-:root[data-theme="bauhaus"] #orte .blatt { background: var(--panel); color: var(--ink); border-radius: 0; border-top: 4px solid var(--schwarz); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
-:root[data-theme="bauhaus"] #orte h2 { color: var(--ink); font-family: var(--poster); font-weight: 800; }
-:root[data-theme="bauhaus"] #orte .zeile { border-top-color: var(--line); }
-:root[data-theme="bauhaus"] #orte .zeile button { color: var(--ink); }
-:root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x { color: var(--soft); }
-:root[data-theme="bauhaus"] #orte .zeile .w.aktiv { color: var(--rot); }
-:root[data-theme="bauhaus"] #orte .zeile .merk { color: var(--blau); }
-:root[data-theme="bauhaus"] #orte input { color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
-:root[data-theme="bauhaus"] #orte input::placeholder { color: rgba(23,22,21,.45); }
-:root[data-theme="bauhaus"] #orte .zu { background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
+:root[data-theme="bauhaus"] #orte,:root[data-theme="kosmos"] #orte { background: rgba(23,22,21,.35); }
+:root[data-theme="bauhaus"] #orte .blatt,:root[data-theme="kosmos"] #orte .blatt { background: var(--panel); color: var(--ink); border-radius: 0; border-top: 4px solid var(--schwarz); box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+:root[data-theme="bauhaus"] #orte h2,:root[data-theme="kosmos"] #orte h2 { color: var(--ink); font-family: var(--poster); font-weight: 800; }
+:root[data-theme="bauhaus"] #orte .zeile,:root[data-theme="kosmos"] #orte .zeile { border-top-color: var(--line); }
+:root[data-theme="bauhaus"] #orte .zeile button,:root[data-theme="kosmos"] #orte .zeile button { color: var(--ink); }
+:root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x,:root[data-theme="kosmos"] #orte .zeile .w small, :root[data-theme="kosmos"] #orte .info, :root[data-theme="kosmos"] #orte .zeile .x { color: var(--soft); }
+:root[data-theme="bauhaus"] #orte .zeile .w.aktiv,:root[data-theme="kosmos"] #orte .zeile .w.aktiv { color: var(--rot); }
+:root[data-theme="bauhaus"] #orte .zeile .merk,:root[data-theme="kosmos"] #orte .zeile .merk { color: var(--blau); }
+:root[data-theme="bauhaus"] #orte input,:root[data-theme="kosmos"] #orte input { color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
+:root[data-theme="bauhaus"] #orte input::placeholder,:root[data-theme="kosmos"] #orte input::placeholder { color: rgba(23,22,21,.45); }
+:root[data-theme="bauhaus"] #orte .zu,:root[data-theme="kosmos"] #orte .zu { background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
 :root[data-theme="bauhaus"] #ptr { background: var(--schwarz); border-color: transparent; border-radius: 0; }
 :root[data-theme="bauhaus"] #splash { background: var(--creme); color: var(--schwarz); }
 :root[data-theme="bauhaus"] #splash p { color: var(--soft); }
 :root[data-theme="bauhaus"] #splash img { border-radius: 0; box-shadow: none; }
 :root[data-theme="bauhaus"] #splash .ring { border-color: rgba(23,22,21,.2); border-top-color: var(--schwarz); border-radius: 0; }
 :root[data-theme="bauhaus"] #splash button { background: var(--schwarz); color: var(--creme); border-radius: 0; }
+/* ---------- Kosmos: sowjetischer Retro-Futurismus, Raumfahrt-Plakat ----------
+   Himmel als Plakat mit Strahlenkranz, Planet mit Gradnetz, roter Stern und ein Sputnik auf seiner Umlaufbahn.
+   Die Karten sind Instrumententafeln mit Nieten und nummerierten Plaketten, Schrift Russo One (blockig, kyrillisch angehaucht).
+   Farben je Wetter: kh/kt Himmel oben/unten, kr Strahlen, kp Planet, kg Gradnetz, ks Sterne. */
+@font-face { font-family: "Russo One"; src: url("russo-one.woff2") format("woff2"); font-display: swap; }
+:root[data-theme="kosmos"] {
+  color-scheme: dark; --creme: #efe2c4; --schwarz: #1a1d2e; --rot: #c8242b; --gelb: #e3a83b; --blau: #1f4f8a;
+  --ink: var(--schwarz); --soft: rgba(26,29,46,.68); --panel: #ece0c2; --line: rgba(26,29,46,.16);
+  --accent: var(--rot); --wet: var(--blau); --glass-edge: transparent; --lift: rgba(26,29,46,.06);
+  --wolke: #9b978f; --wolke2: #6f6c68; --wolke3: #6d6a95; --tropfen: var(--blau); --flocke: var(--blau);
+  --kosmo: "Russo One", "Arial Black", Impact, sans-serif;
+  --kh: #0b1430; --kt: #1d3466; --kr: rgba(227,168,59,.1); --kp: var(--creme); --kg: #8c8778; --ks: 1;
+  --sky-a: var(--kh); --sky-b: var(--kt);
+}
+:root[data-theme="kosmos"][data-sky="sonnig"], :root[data-theme="kosmos"][data-sky="heiter"] { --kh: #a3212a; --kt: #e0782c; --kr: rgba(255,226,160,.2); --kp: #f4cf6a; --kg: #c8242b; --ks: 0; }
+:root[data-theme="kosmos"][data-sky="hitze"]    { --kh: #7d1418; --kt: #d4492a; --kr: rgba(255,210,120,.24); --kp: #f6b13d; --kg: #8a1a1e; --ks: 0; }
+:root[data-theme="kosmos"][data-sky="bewoelkt"], :root[data-theme="kosmos"][data-sky="nebel"] { --kh: #39465d; --kt: #858a91; --kr: rgba(255,255,255,.08); --kp: #d9cfb8; --kg: #6b7484; --ks: 0; }
+:root[data-theme="kosmos"][data-sky="regen"], :root[data-theme="kosmos"][data-sky="sturm"] { --kh: #10224a; --kt: #2c517d; --kr: rgba(150,195,255,.12); --kp: var(--rot); --kg: var(--creme); --ks: .25; }
+:root[data-theme="kosmos"][data-sky="gewitter"] { --kh: #1b0e22; --kt: #5c1a24; --kr: rgba(255,200,80,.16); --kp: var(--gelb); --kg: var(--schwarz); --ks: .3; }
+:root[data-theme="kosmos"][data-sky="schnee"], :root[data-theme="kosmos"][data-sky="frost"] { --kh: #234a7c; --kt: #8db3d6; --kr: rgba(255,255,255,.16); --kp: #f4f1e8; --kg: #2a5a92; --ks: .4; }
+/* Himmel: Verlauf plus Strahlenkranz aus dem Planeten */
+:root[data-theme="kosmos"] .sky { overflow: hidden; transition: background .8s;
+  background: repeating-conic-gradient(from 0deg at 77% 19vh, var(--kr) 0 4deg, transparent 4deg 12deg), linear-gradient(180deg, var(--kh), var(--kt) 100vh); }
+.sky .kos { display: none; }
+:root[data-theme="kosmos"] .sky .kos { display: block; position: absolute; left: 50%; top: 0; width: 100vw; max-width: 560px; height: auto; transform: translateX(-50%); overflow: visible; }
+.kos .planet { fill: var(--kp); transition: fill .8s; } .kos .netz { stroke: var(--kg); transition: stroke .8s; }
+.kos .sterne { opacity: var(--ks); transition: opacity .8s; }
+:root[data-theme="kosmos"] .sky::before, :root[data-theme="kosmos"] .sky::after { display: none; }
+/* Kopf: Plakatschrift mit rotem Versatzschatten, Wetterlage als schraeges Band, Ort als Messingplakette */
+:root[data-theme="kosmos"] .hero { align-items: flex-start; text-align: left; padding-left: 2px; color: var(--creme); }
+:root[data-theme="kosmos"] .hero .temp { font-family: var(--kosmo); font-weight: 400; font-size: 150px; letter-spacing: -.04em; line-height: .9; color: var(--creme);
+  text-shadow: 7px 7px 0 var(--rot), 7px 7px 0 var(--rot); margin: 10px 0 10px -4px; padding-left: 0; }
+:root[data-theme="kosmos"][data-sky="sonnig"] .hero .temp, :root[data-theme="kosmos"][data-sky="heiter"] .hero .temp, :root[data-theme="kosmos"][data-sky="hitze"] .hero .temp, :root[data-theme="kosmos"][data-sky="gewitter"] .hero .temp { text-shadow: 7px 7px 0 var(--schwarz); }
+:root[data-theme="kosmos"] .hero .temp sup { font-weight: 400; }
+:root[data-theme="kosmos"] .hero .cond { font-family: var(--kosmo); font-size: 17px; letter-spacing: .08em; text-transform: uppercase; color: var(--creme);
+  background: var(--rot); border-radius: 0; padding: 7px 16px 6px; margin: 4px 0 10px 4px; transform: skewX(-12deg); box-shadow: 4px 4px 0 var(--schwarz); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="kosmos"] .hero .cond > * { transform: skewX(12deg); }
+:root[data-theme="kosmos"] .hero .cond svg { display: none; }
+:root[data-theme="kosmos"] .hero .range { font-family: var(--kosmo); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--creme); width: fit-content;
+  background: rgba(10,14,32,.55); padding: 6px 12px; }
+:root[data-theme="kosmos"] .hero .range span { color: rgba(239,226,196,.75); }
+:root[data-theme="kosmos"] .hero .loc { border-radius: 4px; color: var(--schwarz); font-family: var(--kosmo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  background: radial-gradient(circle at 8px 50%, #6f5320 0 2px, transparent 2.6px), radial-gradient(circle at calc(100% - 8px) 50%, #6f5320 0 2px, transparent 2.6px), linear-gradient(180deg, #f0c766, #c9932e);
+  box-shadow: 0 2px 0 #6f5320, inset 0 1px 0 rgba(255,255,255,.5); -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 18px; padding-right: 18px; }
+:root[data-theme="kosmos"] .hero .loc .alter { color: rgba(26,29,46,.7); }
+:root[data-theme="kosmos"] .mess { color: rgba(239,226,196,.8); }
+/* Instrumententafeln: Blech in Creme, schwarzer Rahmen, vier Nieten, nummerierte Plakette */
+:root[data-theme="kosmos"] #cards { counter-reset: tafel; }
+:root[data-theme="kosmos"] .card { border-radius: 6px; border: 2px solid var(--schwarz); border-top: 2px solid var(--schwarz); box-shadow: 0 4px 0 rgba(5,8,20,.55); -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(circle at 9px 9px, #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) 9px, #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px),
+    radial-gradient(circle at 9px calc(100% - 9px), #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #8a7f68 0 2.4px, rgba(255,255,255,.55) 2.8px, transparent 3.4px),
+    linear-gradient(180deg, #efe3c7, #e3d4b0); }
+:root[data-theme="kosmos"] .card h2, :root[data-theme="kosmos"] .card h3 { font-family: var(--kosmo); font-weight: 400; font-size: 12px; letter-spacing: .14em; color: var(--creme);
+  background: var(--schwarz); width: fit-content; padding: 5px 10px 4px; border-radius: 2px; }
+:root[data-theme="kosmos"] .card h2 { counter-increment: tafel; }
+:root[data-theme="kosmos"] .card h2::before { content: "№ " counter(tafel, decimal-leading-zero); width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; color: var(--gelb); margin-right: 8px; letter-spacing: .04em; }
+:root[data-theme="kosmos"] .card .lead, :root[data-theme="kosmos"] .tile .v, :root[data-theme="kosmos"] .day .n { font-family: var(--kosmo); font-weight: 400; letter-spacing: .01em; }
+:root[data-theme="kosmos"] .tile { border-radius: 3px; background: rgba(26,29,46,.06); box-shadow: inset 0 0 0 1px rgba(26,29,46,.16), inset 0 2px 3px rgba(26,29,46,.12); }
+:root[data-theme="kosmos"] .dayrow, :root[data-theme="kosmos"] .dayrow.open, :root[data-theme="kosmos"] .hours, :root[data-theme="kosmos"] .seg, :root[data-theme="kosmos"] .seg button { border-radius: 3px; }
+:root[data-theme="kosmos"] .day .bar b { background: linear-gradient(90deg, var(--blau), var(--gelb) 60%, var(--rot)); }
+/* Zusammenfassung als Funktafel in Rot */
+:root[data-theme="kosmos"] .summary { background: radial-gradient(circle at 9px 9px, #5e1214 0 2.4px, transparent 3px), radial-gradient(circle at calc(100% - 9px) 9px, #5e1214 0 2.4px, transparent 3px),
+  radial-gradient(circle at 9px calc(100% - 9px), #5e1214 0 2.4px, transparent 3px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #5e1214 0 2.4px, transparent 3px), var(--rot); color: var(--creme); }
+:root[data-theme="kosmos"] .summary .satz { font-family: var(--kosmo); font-weight: 400; font-size: 20px; line-height: 1.2; letter-spacing: .01em; }
+:root[data-theme="kosmos"] .summary .big { background: var(--creme); border-radius: 50%; padding: 8px; flex-basis: 56px; height: 56px; box-sizing: border-box; box-shadow: 0 0 0 3px var(--schwarz); }
+:root[data-theme="kosmos"] footer, :root[data-theme="kosmos"] .place, :root[data-theme="kosmos"] .place .ort, :root[data-theme="kosmos"] .place .stand { color: rgba(239,226,196,.82); }
+:root[data-theme="kosmos"] .card .head { flex-wrap: wrap; row-gap: 8px; }
+:root[data-theme="kosmos"] .card .head .seg { flex: none; }
+:root[data-theme="kosmos"] #splash { background: linear-gradient(180deg, #0b1430, #1d3466); color: var(--creme); }
+:root[data-theme="kosmos"] #splash p { color: rgba(239,226,196,.75); }
+:root[data-theme="kosmos"] #splash .ring { border-color: rgba(239,226,196,.2); border-top-color: var(--gelb); border-radius: 50%; }
+:root[data-theme="kosmos"] #splash button { background: var(--rot); color: var(--creme); }
+:root[data-theme="kosmos"] #ptr { background: var(--rot); }
 </style>
 </head>
 <body>
-<script>try { var t = localStorage.getItem("thema"); if (t !== "wetter") document.documentElement.dataset.theme = t === "gigio" || t === "dark" || t === "bauhaus" ? "bauhaus" : "modern"; } catch (e) { document.documentElement.dataset.theme = "modern"; }</script>
-<div class="sky"><svg class="bau" viewBox="0 0 390 420" aria-hidden="true">
+<script>try { var t = localStorage.getItem("thema"); if (t !== "wetter") document.documentElement.dataset.theme = t === "gigio" || t === "dark" || t === "bauhaus" ? "bauhaus" : t === "kosmos" ? "kosmos" : "modern"; } catch (e) { document.documentElement.dataset.theme = "modern"; }</script>
+<div class="sky"><svg class="kos" viewBox="0 0 390 420" aria-hidden="true">
+  <g class="sterne" fill="#efe2c4"><circle cx="24" cy="18" r="1.4"/><circle cx="120" cy="40" r="1"/><circle cx="190" cy="14" r="1.6"/><circle cx="236" cy="56" r="1"/><circle cx="372" cy="22" r="1.3"/><circle cx="160" cy="250" r="1.2"/><circle cx="214" cy="200" r="1"/><circle cx="380" cy="290" r="1.4"/><circle cx="60" cy="300" r="1"/><circle cx="250" cy="320" r="1.6"/>
+    <path d="M330 300 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><path d="M150 96 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/></g>
+  <defs><clipPath id="kugel"><circle cx="302" cy="150" r="86"/></clipPath></defs>
+  <circle class="planet" cx="302" cy="150" r="86"/>
+  <g clip-path="url(#kugel)" class="netz" fill="none" stroke-width="2" opacity=".55">
+    <ellipse cx="302" cy="150" rx="28" ry="86"/><ellipse cx="302" cy="150" rx="58" ry="86"/><line x1="302" y1="60" x2="302" y2="240"/>
+    <path d="M210 110 Q302 128 394 110 M206 150 H398 M210 190 Q302 172 394 190"/></g>
+  <path d="M236 84 l6.5 13.2 14.5 2.1 -10.5 10.2 2.5 14.5 -13 -6.8 -13 6.8 2.5 -14.5 -10.5 -10.2 14.5 -2.1z" fill="#c8242b" stroke="#e3a83b" stroke-width="2.5" stroke-linejoin="round"/>
+  <g transform="rotate(-16 302 150)">
+    <path id="bahn" d="M140 150 a162 46 0 1 0 324 0 a162 46 0 1 0 -324 0" fill="none" stroke="#efe2c4" stroke-width="1.4" stroke-dasharray="3 6" opacity=".7"/>
+    <g class="sputnik">
+      <g stroke="#efe2c4" stroke-width="1.3" stroke-linecap="round"><line x1="0" y1="0" x2="-26" y2="-9"/><line x1="0" y1="0" x2="-27" y2="-2"/><line x1="0" y1="0" x2="-25" y2="6"/><line x1="0" y1="0" x2="-23" y2="12"/></g>
+      <circle r="6.5" fill="#d8d6cf" stroke="#1a1d2e" stroke-width="1.2"/><circle cx="-2" cy="-2" r="2" fill="#fff" opacity=".8"/>
+      <animateMotion dur="38s" repeatCount="indefinite" rotate="auto"><mpath href="#bahn"/></animateMotion>
+    </g>
+  </g>
+</svg><svg class="bau" viewBox="0 0 390 420" aria-hidden="true">
   <path class="c2" d="M150 0 A140 140 0 0 0 290 140 L290 0 Z"/>
   <path class="c1" d="M0 -20 A160 160 0 0 1 0 300 Z"/>
   <path class="c3" d="M290 140 A100 100 0 0 1 390 40 L390 140 Z"/>
@@ -626,17 +716,17 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   </section>
   <section class="card summary" aria-label="Zusammenfassung"><div class="big" id="icon"></div><p class="satz" id="satz"></p></section>
   <div id="cards"></div>
-  <section class="card thema"><span>Aussehen<small>Hintergrund der App</small></span><div class="seg" id="thema" role="group" aria-label="Aussehen"><button type="button" data-thema="modern">Modern</button><button type="button" data-thema="wetter">Klassisch</button><button type="button" data-thema="bauhaus">Bauhaus</button></div></section>
+  <section class="card thema"><span>Aussehen<small>Hintergrund der App</small></span><div class="seg" id="thema" role="group" aria-label="Aussehen"><button type="button" data-thema="modern">Modern</button><button type="button" data-thema="wetter">Klassisch</button><button type="button" data-thema="bauhaus">Bauhaus</button><button type="button" data-thema="kosmos">Kosmos</button></div></section>
   <section class="card catmode"><label for="catmode">Gigio Mode<small>Gigio wohnt auf der Seite</small></label><button type="button" class="feedbtn" id="feedbtn" aria-label="Gigio füttern"><span>Füttern</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h17l-1.6 5.2a2 2 0 0 1-1.9 1.4H7a2 2 0 0 1-1.9-1.4z"/><circle cx="9" cy="10.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.6" cy="10.6" r="1.2" fill="currentColor" stroke="none"/></svg></button><input type="checkbox" id="catmode" role="switch"></section>
   <div class="place"><div class="ort" id="ort"></div><div class="stand" id="stand"></div><div id="standortHilfe"></div></div>
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612121224"></script>
-<script src="gigio.js?v=202612121224"></script>
+<script src="daten.js?v=202612121235"></script>
+<script src="gigio.js?v=202612121235"></script>
 <script>
-const VERSION = "202612121224";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.94";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612121235";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.95";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -1353,13 +1443,15 @@ function setzeThema(t) {
   document.querySelectorAll("#thema button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.thema === t)));
   const cs = getComputedStyle(document.documentElement); $("themecolor").content = cs.getPropertyValue("--sky-a").trim(); fxHell = cs.colorScheme === "light";
   fxBau = t === "bauhaus";
+  const kos = document.querySelector(".kos");                           // Sputnik kreist nur im Kosmos-Look und ohne reduzierte Bewegung
+  if (kos && kos.pauseAnimations) t === "kosmos" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? kos.unpauseAnimations() : kos.pauseAnimations();
 }
 // Wechsel des Aussehens kurz ueberblenden, wo der Browser das kann (Safari ab iOS 18), sonst sofort
 $("thema").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
   if (document.startViewTransition && !RUHIG.matches) document.startViewTransition(() => setzeThema(b.dataset.thema)); else setzeThema(b.dataset.thema);
 };
-setzeThema((() => { try { const t = localStorage.getItem("thema"); return t === "gigio" || t === "dark" ? "bauhaus" : ["wetter", "bauhaus", "modern"].includes(t) ? t : "modern"; } catch (e) { return "modern"; } })());   // frueheres "Kraeftig" wird zu Modern, "Gigio Fell" zu Dark
+setzeThema((() => { try { const t = localStorage.getItem("thema"); return t === "gigio" || t === "dark" ? "bauhaus" : ["wetter", "bauhaus", "kosmos", "modern"].includes(t) ? t : "modern"; } catch (e) { return "modern"; } })());   // frueheres "Kraeftig" wird zu Modern, "Gigio Fell" zu Dark
 
 /* ---------- Gigio Mode ---------- */
 const schalter = $("catmode");
