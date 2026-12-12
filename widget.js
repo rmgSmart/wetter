@@ -256,8 +256,8 @@ function kosmosBild(sky, bw, bh) {
   // Verlauf, nach unten etwas dunkler (dort stehen die Tage); in einem Zug gemalt, damit keine Streifen entstehen
   const N = 60; for (let i = 0; i < N; i++) { const k = i / (N - 1); dc.setFillColor(farbe(mischHex(mischHex(h0, h1, k), "#05081a", Math.max(0, k - .35) * .45))); dc.fillRect(new Rect(0, bh * i / N, bw, bh / N + 1)); }
   // Planet zwischen Temperatur und Sonnenzeiten, damit keine Schrift darauf liegt; im kleinen Widget oben rechts in der Ecke
-  const r = FAMILIE === "small" ? bw * .2 : FAMILIE === "large" ? bw * .21 : bw * .1, cx = FAMILIE === "small" ? bw * .86 : FAMILIE === "large" ? bw * .8 : bw * .515,
-        cy = FAMILIE === "small" ? bh * .14 : FAMILIE === "medium" ? bh * .3 : bw * .29;
+  const r = FAMILIE === "small" ? bw * .2 : FAMILIE === "large" ? bw * .165 : bw * .1, cx = FAMILIE === "small" ? bw * .86 : FAMILIE === "large" ? bw * .78 : bw * .515,
+        cy = FAMILIE === "small" ? bh * .14 : FAMILIE === "medium" ? bh * .3 : bw * .22;   // gross: Planet endet ueber dem Wettersatz
   const pa = FAMILIE === "large" ? 1 : .6;   // im kleinen und mittleren Widget liegt Schrift ueber dem Planeten: dort gedaempft
   // Strahlenkranz aus dem Planeten
   const R = Math.hypot(bw, bh) * 1.1;
