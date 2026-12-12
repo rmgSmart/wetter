@@ -604,7 +604,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 @font-face { font-family: "Russo One"; src: url("russo-one.woff2") format("woff2"); font-display: swap; }
 :root[data-theme="kosmos"] {
   color-scheme: dark; --creme: #efe2c4; --schwarz: #1a1d2e; --rot: #c8242b; --gelb: #e3a83b; --blau: #1f4f8a;
-  --ink: var(--creme); --soft: rgba(239,226,196,.7); --panel: #141c38; --line: rgba(239,226,196,.14);
+  --ink: var(--creme); --soft: rgba(239,226,196,.7); --panel: #2f3321; --line: rgba(239,226,196,.14);
   --accent: #e0782c; --wet: #7fb4ff; --glass-edge: transparent; --lift: rgba(255,255,255,.06);
   --kosmo: "Russo One", "Arial Black", Impact, sans-serif;
   --kh: #0b1430; --kt: #1d3466; --kr: rgba(227,168,59,.1); --kp: var(--creme); --kg: #8c8778; --ks: 1;
@@ -656,10 +656,10 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="kosmos"] .mess { color: rgba(239,226,196,.8); }
 /* Instrumententafeln: Blech in Creme, schwarzer Rahmen, vier Nieten, nummerierte Plakette */
 :root[data-theme="kosmos"] #cards { counter-reset: tafel; }
-:root[data-theme="kosmos"] .card { border-radius: 6px; border: 2px solid #070a18; border-top: 2px solid #070a18; box-shadow: 0 4px 0 rgba(5,8,20,.55), inset 0 1px 0 rgba(239,226,196,.12); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none;
+:root[data-theme="kosmos"] .card { border-radius: 6px; border: 2px solid #15170d; border-top: 2px solid #15170d; box-shadow: 0 4px 0 rgba(5,8,20,.55), inset 0 1px 0 rgba(239,226,196,.12); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none;
   background: radial-gradient(circle at 9px 9px, rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) 9px, rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px),
     radial-gradient(circle at 9px calc(100% - 9px), rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px), radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), rgba(239,226,196,.45) 0 2.4px, rgba(0,0,0,.35) 2.8px, transparent 3.4px),
-    linear-gradient(180deg, #1b2548, #111834); }
+    linear-gradient(180deg, #3b4029, #2a2e1d); }   /* olivgruen wie ein Instrumentenpult */
 :root[data-theme="kosmos"] .card h2, :root[data-theme="kosmos"] .card h3 { font-family: var(--kosmo); font-weight: 400; font-size: 12px; letter-spacing: .14em; color: var(--schwarz);
   background: linear-gradient(180deg, #f0c766, #c9932e); box-shadow: 0 2px 0 #6f5320; width: fit-content; padding: 5px 10px 4px; border-radius: 2px; }
 :root[data-theme="kosmos"] .card h2 { counter-increment: tafel; }
@@ -743,11 +743,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612121814"></script>
-<script src="gigio.js?v=202612121814"></script>
+<script src="daten.js?v=202612121818"></script>
+<script src="gigio.js?v=202612121818"></script>
 <script>
-const VERSION = "202612121814";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.102";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612121818";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.103";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
