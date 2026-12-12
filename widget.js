@@ -296,7 +296,8 @@ function erdeMalen(dc, sky, cx, cy, r, pa = 1) {
   if (sky === "sturm") { const sp = []; for (let i = 0; i < 40; i++) { const t = i * .32, rr = 4 + i * 1.15; sp.push([302 + Math.cos(t) * rr, 150 + Math.sin(t) * rr]); } strich(sp, farbe("#efe2c4", .9 * pa), 7); }
   if (sky === "nebel") [[196, 164, 210], [226, 194, 180], [206, 224, 200]].forEach(([X, Y, B]) => strich([[X, Y + 7], [X + B, Y + 7]], new Color("#e6e2d6", .72 * pa), 14));
   if (schnee) [[206, 62], [380, 96], [212, 236], [372, 244], [296, 30]].forEach(([X, Y]) => { strich([[X, Y - 7], [X, Y + 7]], farbe("#ffffff", pa), 3); strich([[X - 6, Y - 3.5], [X + 6, Y + 3.5]], farbe("#ffffff", pa), 3); strich([[X + 6, Y - 3.5], [X - 6, Y + 3.5]], farbe("#ffffff", pa), 3); });
-  if (sky === "nacht-klar") { const [x, y] = P(214, 244); kreis(dc, x, y, 22 * q, farbe("#efe2c4", pa)); kreis(dc, x - 6 * q, y - 5 * q, 4 * q, farbe("#cfc4a8", pa)); kreis(dc, x + 7 * q, y + 7 * q, 3 * q, farbe("#cfc4a8", pa)); }
+  // Mond; im grossen Widget links neben der Erde, frei von Plakette und Satz
+  if (sky === "nacht-klar") { const [x, y] = FAMILIE === "large" ? P(196, 140) : P(214, 244); kreis(dc, x, y, 22 * q, farbe("#efe2c4", pa)); kreis(dc, x - 6 * q, y - 5 * q, 4 * q, farbe("#cfc4a8", pa)); kreis(dc, x + 7 * q, y + 7 * q, 3 * q, farbe("#cfc4a8", pa)); }
   if (sky === "hitze") [[296, 300], [336, 318]].forEach(([X, Y]) => strich([[X, Y], [X + 9, Y - 6], [X + 18, Y], [X + 27, Y + 6], [X + 36, Y], [X + 45, Y - 6], [X + 54, Y]], farbe("#ffd278", pa), 4));
 }
 let KOPF_ENDE = 0;
