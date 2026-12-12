@@ -226,7 +226,7 @@ const Wetter = (() => {
         taupunkt: r1(taupunkt(v["2t"], v["2r"] ?? 70)), druck: v.msl ? r1(v.msl / 100) : null, strahlung: v.ssrd != null ? Math.round(v.ssrd) : null,
         cape: v.cape != null ? Math.round(v.cape) : null, schneefallgrenze: v.snowlmt != null ? Math.round(v.snowlmt / 50) * 50 : null,
         art: (v.tp || 0) >= .1 ? PT[Math.round(v.pt || 0)] || null : null, art0: (v.tp || 0) > .01 ? PT[Math.round(v.pt || 0)] || null : null, boe_p90: ev["10fg_p90"] != null ? Math.round(ev["10fg_p90"] * 3.6) : null,
-        symbol: gr, text: tx, nacht: !(auf <= t && t <= unter),
+        symbol: gr, text: !(auf <= t && t <= unter) && tx === "Heiter" ? "Leicht bewölkt" : tx, nacht: !(auf <= t && t <= unter),
       };
     });
   }
@@ -244,7 +244,7 @@ const Wetter = (() => {
         sonne_min: Math.round((h.sunshine_duration[i] || 0) / 60), taupunkt: r1(taupunkt(temp, rf)), druck: r1(h.pressure_msl[i]),
         strahlung: h.shortwave_radiation[i] != null ? Math.round(h.shortwave_radiation[i]) : null, cape: h.cape[i] != null ? Math.round(h.cape[i]) : null,
         schneefallgrenze: h.freezing_level_height[i] != null ? Math.max(0, Math.round((h.freezing_level_height[i] - 300) / 50) * 50) : null,
-        art: regen >= .1 ? WMO_ART(h.weather_code[i]) : null, art0: regen > 0 ? WMO_ART(h.weather_code[i]) : null, boe_p90: null, symbol: gr, text: tx, nacht: !(auf <= t && t <= unter),
+        art: regen >= .1 ? WMO_ART(h.weather_code[i]) : null, art0: regen > 0 ? WMO_ART(h.weather_code[i]) : null, boe_p90: null, symbol: gr, text: !(auf <= t && t <= unter) && tx === "Heiter" ? "Leicht bewölkt" : tx, nacht: !(auf <= t && t <= unter),
       };
     }).filter(s => s.temp != null);
   }
