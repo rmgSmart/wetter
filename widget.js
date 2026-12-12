@@ -1,7 +1,7 @@
 // GIGIOWETTER Widget fuer Scriptable: gross, mittel, klein und fuer den Sperrbildschirm
 // Wird vom kleinen Lader-Skript in Scriptable geholt. Die Wetterdaten kommen aus derselben daten.js wie die Web-App,
 // dadurch zeigt das Widget immer dieselben Werte wie GigioWetter.
-// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch oder dark.
+// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch, dark oder kosmos.
 
 const START = Date.now(), FRIST = START + 12000;   // Zeitbudget: iOS bricht zu lange Laeufe ab, dann bliebe das alte Bild stehen
 const BASIS = "https://rmgsmart.github.io/wetter/";
@@ -9,7 +9,8 @@ const fm = FileManager.local(), dir = fm.documentsDirectory();
 const datei = n => fm.joinPath(dir, "gigiowetter-" + n);
 const FAMILIE = config.widgetFamily || "large";
 const PARAM = String(args.widgetParameter || "").toLowerCase();
-const LOOK = /klass/.test(PARAM) ? "klassisch" : /dark|dunkel|gigio|fell/.test(PARAM) ? "dark" : "modern";   // frueher "gigio" (Fell) ist jetzt Dark
+const LOOK = /klass/.test(PARAM) ? "klassisch" : /kosmos|sowjet|retro|space|sputnik/.test(PARAM) ? "kosmos" : /dark|dunkel|gigio|fell/.test(PARAM) ? "dark" : "modern";
+const K = LOOK === "kosmos";   // frueher "gigio" (Fell) ist jetzt Dark
 const SPERR = FAMILIE.startsWith("accessory");
 
 /* ---------- Browser-Ersatz, damit daten.js in Scriptable laeuft ---------- */
@@ -97,9 +98,23 @@ else {
 }
 sichern();
 
+/* ---------- Schriften ---------- */
+// Kosmos: blockige Plakatschriften, die auf jedem iPhone vorhanden sind (Futura Condensed ExtraBold, DIN Condensed, Avenir Next Condensed)
+const kf = (name, s, ersatz) => { try { return new Font(name, s); } catch (e) { return ersatz; } };
+const SF = K ? {
+  lightRoundedSystemFont: s => kf("Futura-CondensedExtraBold", s * 1.12, Font.heavySystemFont(s)),
+  boldRoundedSystemFont: s => kf("Futura-CondensedExtraBold", s * 1.08, Font.heavySystemFont(s)),
+  semiboldRoundedSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
+  mediumRoundedSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
+  semiboldSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
+  boldSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
+  mediumSystemFont: s => kf("DINCondensed-Bold", s * 1.18, Font.boldSystemFont(s)),
+  systemFont: s => kf("AvenirNextCondensed-DemiBold", s * 1.04, Font.mediumSystemFont(s)),
+} : Font;
+
 /* ---------- Farben und Symbole ---------- */
 const farbe = (hex, a = 1) => new Color(hex, a);
-const WEISS = farbe("#ffffff"), SOFT = farbe("#ffffff", .72), LINIE = farbe("#ffffff", .18), BLAU = farbe("#8fd6ff");
+const WEISS = farbe(K ? "#f3e6c8" : "#ffffff"), SOFT = farbe(K ? "#f3e6c8" : "#ffffff", K ? .8 : .72), LINIE = farbe("#ffffff", .18), BLAU = farbe("#8fd6ff");
 const TFARBE = [[-10, [90, 130, 255]], [0, [80, 190, 255]], [8, [70, 215, 190]], [15, [120, 220, 110]], [21, [250, 215, 70]], [27, [255, 160, 60]], [34, [255, 90, 80]]];
 function tempFarbe(t) {
   let c = TFARBE[TFARBE.length - 1][1];
@@ -158,6 +173,52 @@ function plakatBild(sky, bw, bh) {
   dc.setFillColor(new Color("#08090c", .5)); dc.fillRect(new Rect(0, 0, bw, bh));                                                  // etwas abdunkeln, damit die Schrift lesbar bleibt
   return dc.getImage();
 }
+// Kosmos wie in der App: Himmel als Raumfahrt-Plakat mit Strahlenkranz, Planet mit Gradnetz, rotem Stern und Sputnik auf seiner Bahn
+// (Farben je Wetter: Himmel oben, Himmel unten, Strahlen, Planet, Gradnetz, Sterne)
+const KOSMOS = { sonnig: ["#a3212a", "#e0782c", "#ffe2a0", "#f4cf6a", "#c8242b", 0], heiter: ["#a3212a", "#e0782c", "#ffe2a0", "#f4cf6a", "#c8242b", 0],
+  hitze: ["#7d1418", "#d4492a", "#ffd278", "#f6b13d", "#8a1a1e", 0], bewoelkt: ["#39465d", "#858a91", "#ffffff", "#d9cfb8", "#6b7484", 0],
+  nebel: ["#39465d", "#858a91", "#ffffff", "#d9cfb8", "#6b7484", 0], regen: ["#10224a", "#2c517d", "#96c3ff", "#c8242b", "#efe2c4", .25],
+  sturm: ["#10224a", "#2c517d", "#96c3ff", "#c8242b", "#efe2c4", .25], gewitter: ["#1b0e22", "#5c1a24", "#ffc850", "#e3a83b", "#1a1d2e", .3],
+  schnee: ["#234a7c", "#8db3d6", "#ffffff", "#f4f1e8", "#2a5a92", .4], frost: ["#234a7c", "#8db3d6", "#ffffff", "#f4f1e8", "#2a5a92", .4] };
+const KOSMOS_NACHT = ["#0b1430", "#1d3466", "#e3a83b", "#efe2c4", "#8c8778", 1];
+function kosmosBild(sky, bw, bh) {
+  const [h0, h1, ray, pl, netz, sterne] = KOSMOS[sky] || KOSMOS_NACHT;
+  const dc = new DrawContext(); dc.size = new Size(bw, bh); dc.opaque = true; dc.respectScreenScale = true;
+  // Verlauf, nach unten etwas dunkler (dort stehen die Tage); in einem Zug gemalt, damit keine Streifen entstehen
+  const N = 60; for (let i = 0; i < N; i++) { const k = i / (N - 1); dc.setFillColor(farbe(mischHex(mischHex(h0, h1, k), "#05081a", Math.max(0, k - .35) * .45))); dc.fillRect(new Rect(0, bh * i / N, bw, bh / N + 1)); }
+  // Planet zwischen Temperatur und Sonnenzeiten, damit keine Schrift darauf liegt; im kleinen Widget oben rechts in der Ecke
+  const r = FAMILIE === "small" ? bw * .2 : bw * .145, cx = FAMILIE === "small" ? bw * .86 : bw * .57, cy = FAMILIE === "small" ? bh * .14 : FAMILIE === "medium" ? bh * .3 : bh * .1;
+  const pa = FAMILIE === "large" ? 1 : .6;   // im kleinen und mittleren Widget liegt Schrift ueber dem Planeten: dort gedaempft
+  // Strahlenkranz aus dem Planeten
+  const R = Math.hypot(bw, bh) * 1.1;
+  for (let a = 0; a < 360; a += 12) {
+    const p = new Path(), w1 = a * Math.PI / 180, w2 = (a + 4) * Math.PI / 180;
+    p.move(new Point(cx, cy)); p.addLine(new Point(cx + Math.cos(w1) * R, cy + Math.sin(w1) * R)); p.addLine(new Point(cx + Math.cos(w2) * R, cy + Math.sin(w2) * R)); p.closeSubpath();
+    dc.addPath(p); dc.setFillColor(new Color(ray, sky.startsWith("nacht") ? .08 : .14)); dc.fillPath();
+  }
+  // Sterne (nachts deutlich, bei Regen und Schnee nur angedeutet)
+  if (sterne) { const st = [[.06,.08],[.3,.05],[.47,.16],[.12,.33],[.55,.42],[.9,.55],[.2,.62],[.7,.72],[.4,.86],[.93,.9],[.62,.06],[.82,.38]];
+    st.forEach(([x, y], i) => kreis(dc, x * bw, y * bh, i % 3 ? 1 : 1.6, new Color("#efe2c4", sterne * .9))); }
+  // Umlaufbahn (gestrichelt, schraeg) und Sputnik
+  const bahn = t => { const a = -16 * Math.PI / 180, ex = Math.cos(t) * r * 1.9, ey = Math.sin(t) * r * .55; return [cx + ex * Math.cos(a) - ey * Math.sin(a), cy + ex * Math.sin(a) + ey * Math.cos(a)]; };
+  for (let t = 0; t < Math.PI * 2; t += .12) { const [x1, y1] = bahn(t), [x2, y2] = bahn(t + .05); linie(dc, x1, y1, x2, y2, new Color("#efe2c4", .6), 1); }
+  // Planet mit Gradnetz
+  kreis(dc, cx, cy, r, farbe(pl, pa));
+  dc.setStrokeColor(new Color(netz, .55 * pa)); dc.setLineWidth(1.6);
+  [.33, .68].forEach(k => { const p = new Path(); p.addEllipse(new Rect(cx - r * k, cy - r, 2 * r * k, 2 * r)); dc.addPath(p); dc.strokePath(); });
+  linie(dc, cx, cy - r, cx, cy + r, new Color(netz, .55), 1.6);
+  [-.48, 0, .48].forEach(k => { const y = cy + k * r, hb = Math.sqrt(r * r - (k * r) ** 2); linie(dc, cx - hb, y, cx + hb, y, new Color(netz, .55), 1.6); });
+  // vordere Haelfte der Bahn ueber dem Planeten, Sputnik vorne links
+  for (let t = 0; t < Math.PI; t += .12) { const [x1, y1] = bahn(t), [x2, y2] = bahn(t + .05); linie(dc, x1, y1, x2, y2, new Color("#efe2c4", .75), 1); }
+  const [sx, sy] = bahn(2.35);
+  [[-15, -5], [-16, -1], [-15, 3], [-13, 7]].forEach(([dx, dy]) => linie(dc, sx, sy, sx + dx, sy + dy, farbe("#efe2c4"), 1));
+  kreis(dc, sx, sy, 4, farbe("#d8d6cf"));
+  // roter Stern mit Goldrand oben links am Planeten
+  const sr = r * .2, sxs = cx - r * .82, sys = cy - r * .62, sp = new Path();
+  for (let i = 0; i < 10; i++) { const w = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? sr * .45 : sr; const pt = new Point(sxs + Math.cos(w) * rr, sys + Math.sin(w) * rr); i ? sp.addLine(pt) : sp.move(pt); }
+  sp.closeSubpath(); dc.addPath(sp); dc.setFillColor(farbe("#c8242b")); dc.fillPath(); dc.addPath(sp); dc.setStrokeColor(farbe("#e3a83b")); dc.setLineWidth(1.5); dc.strokePath();
+  return dc.getImage();
+}
 // Groesse der Widgets in Punkten je iPhone-Breite (fuer das Hintergrundbild und die Grafik)
 function masse() {
   let b = 393; try { b = Device.screenSize().width; } catch (e) {}
@@ -169,6 +230,7 @@ async function hintergrund(w) {
   const sky = skyFor(d.charakter, d.nacht), m = masse();
   const [bw, bh] = FAMILIE === "small" ? [m.klein, m.klein] : FAMILIE === "medium" ? [m.breit, m.klein] : [m.breit, m.hoch];
   if (LOOK === "modern") { w.backgroundImage = plakatBild(sky, bw, bh); return; }
+  if (K) { w.backgroundImage = kosmosBild(sky, bw, bh); return; }
   const [a, b] = LOOK === "dark" ? ["#0a0b0d", DARK[sky] || "#111316"] : KLASSISCH[sky] || KLASSISCH.bewoelkt;
   const g = new LinearGradient(); g.colors = [farbe(a), farbe(b)]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(0, 1); w.backgroundGradient = g;
 }
@@ -197,6 +259,7 @@ const grad = x => String(Math.round(x)).replace("-", "−") + "°";     // echte
 function text(stack, s, font, color = WEISS, opt = {}) {
   const t = stack.addText(String(s));
   t.font = font; t.textColor = color;
+  if (K) { t.shadowColor = new Color("#05081a", .7); t.shadowRadius = 2; t.shadowOffset = new Point(0, 1); }
   if (opt.zeilen) t.lineLimit = opt.zeilen;
   if (opt.skala) t.minimumScaleFactor = opt.skala;
   if (opt.rechts) t.rightAlignText();
@@ -208,11 +271,15 @@ function info(stack, sf, wert, farbeSym) {
   const s = SFSymbol.named(sf); s.applyFont(Font.systemFont(13));
   const i = z.addImage(s.image); i.imageSize = new Size(15, 15); i.tintColor = farbeSym || SOFT;
   z.addSpacer(5);
-  text(z, wert, Font.mediumRoundedSystemFont(13.5), WEISS, { zeilen: 1, skala: .7 });
+  text(z, wert, SF.mediumRoundedSystemFont(13.5), WEISS, { zeilen: 1, skala: .7 });
+}
+function plakatTemp(t) {                   // Kosmos: roter Versatzschatten wie auf dem Plakat
+  if (K && t) { t.shadowColor = farbe("#c8242b"); t.shadowRadius = 0; t.shadowOffset = new Point(3, 3); }
+  return t;
 }
 function tempBox(stack, t) {
-  const b = stack.addStack(); b.size = new Size(52, 22); b.cornerRadius = 7; b.backgroundColor = tempFarbe(t); b.centerAlignContent();
-  b.addSpacer(); text(b, grad(t), Font.semiboldRoundedSystemFont(17), farbe("#10202a")); b.addSpacer();
+  const b = stack.addStack(); b.size = new Size(52, 22); b.cornerRadius = K ? 2 : 7; b.backgroundColor = tempFarbe(t); b.centerAlignContent();
+  b.addSpacer(); text(b, grad(t), SF.semiboldRoundedSystemFont(17), farbe("#10202a")); b.addSpacer();
 }
 
 
@@ -286,8 +353,9 @@ function verlauf(alle, W, H) {
   const yZeit = 1, ySym = 34, yTxt = 44, yT0 = 63, yT1 = 72, yBoe = H - 15;
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
   // Glasflaeche mit gleichmaessigem Rand (ohne hellere Kante oben, die wirkte wie eine Linie)
-  dc.setFillColor(farbe("#ffffff", .08)); dc.fillRect(new Rect(0, 0, W, H));
-  const rand = new Path(); rand.addRoundedRect(new Rect(.5, .5, W - 1, H - 1), 14, 14); dc.addPath(rand); dc.setStrokeColor(farbe("#ffffff", .16)); dc.setLineWidth(1); dc.strokePath();
+  dc.setFillColor(K ? farbe("#0a0e20", .5) : farbe("#ffffff", .08)); dc.fillRect(new Rect(0, 0, W, H));
+  const rand = new Path(); rand.addRoundedRect(new Rect(.5, .5, W - 1, H - 1), K ? 4 : 14, K ? 4 : 14); dc.addPath(rand); dc.setStrokeColor(K ? farbe("#efe2c4", .55) : farbe("#ffffff", .16)); dc.setLineWidth(K ? 1.4 : 1); dc.strokePath();
+  if (K) [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]].forEach(([nx, ny]) => kreis(dc, nx, ny, 1.8, farbe("#efe2c4", .7)));   // Nieten
   // Beschriftete Spalten: jetzt und dann alle 3 Stunden
   const zeig = []; for (let k = 0; k < n; k++) zeig.push(k * SP);
   st = st.slice(0, (n - 1) * SP + 1);
@@ -329,7 +397,7 @@ function ortZeile(stack, groesse) {
   const z = stack.addStack(); z.layoutHorizontally(); z.centerAlignContent();
   const pin = SFSymbol.named("location.fill"); pin.applyFont(Font.systemFont(groesse - 5));
   const pi = z.addImage(pin.image); pi.imageSize = new Size(groesse - 5, groesse - 5); pi.tintColor = SOFT; z.addSpacer(4);
-  text(z, d.ort, Font.semiboldRoundedSystemFont(groesse), WEISS, { zeilen: 1, skala: .7 });
+  text(z, d.ort, SF.semiboldRoundedSystemFont(groesse), WEISS, { zeilen: 1, skala: .7 });
 }
 function standZeile(stack, groesse = 13.5) {
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
@@ -340,7 +408,7 @@ const jetztTemp = () => { const m = d.messung && Date.now() - new Date(d.messung
 function grafik(stack) {
   const ab = Date.now() - 30 * 60000, st = (d.stunden || []).filter(x => new Date(x.zeit).getTime() >= ab).slice(0, 25);
   if (st.length <= 3) return false;
-  const gs = stack.addStack(); gs.size = new Size(0, 92); gs.cornerRadius = 14;    // volle Breite, das Bild fuellt den Rahmen
+  const gs = stack.addStack(); gs.size = new Size(0, 92); gs.cornerRadius = K ? 4 : 14;    // volle Breite, das Bild fuellt den Rahmen
   gs.backgroundImage = verlauf(st, inhaltBreite() + 8, 92); gs.addSpacer();
   return true;
 }
@@ -353,11 +421,11 @@ function gross() {
   const links = kopf.addStack(); links.layoutVertically();
   ortZeile(links, 16);
   const tempZ = links.addStack(); tempZ.layoutHorizontally(); tempZ.centerAlignContent();
-  text(tempZ, grad(jetztTemp()), Font.lightRoundedSystemFont(46));
+  plakatTemp(text(tempZ, grad(jetztTemp()), SF.lightRoundedSystemFont(46)));
   tempZ.addSpacer(8);
   const symS = tempZ.addStack(); symS.layoutVertically();
   symbol(symS, j.symbol, d.nacht, 26);
-  text(symS, j.text, Font.mediumSystemFont(13), SOFT, { zeilen: 1, skala: .7 });
+  text(symS, j.text, SF.mediumSystemFont(13), SOFT, { zeilen: 1, skala: .7 });
   kopf.addSpacer();
   const rechts = kopf.addStack(); rechts.layoutVertically(); rechts.spacing = 3;
   rechts.addSpacer(2);
@@ -370,7 +438,7 @@ function gross() {
   const teile = (h.satz || "").split(/(?<=\.)\s+/);
   const satz = teile.filter(x => !/^(Höchstwert|Die Temperatur|Bis Mitternacht kühlt|In der Nacht kühlt)/i.test(x)).join(" ");
   const satzS = w.addStack(); satzS.size = new Size(0, 34); satzS.layoutVertically();      // feste Hoehe: zwei Zeilen sind immer sicher
-  text(satzS, satz, Font.systemFont(13.5), SOFT, { zeilen: 2, skala: .8 });
+  text(satzS, satz, SF.systemFont(13.5), SOFT, { zeilen: 2, skala: .8 });
   w.addSpacer(5);
 
   if (grafik(w)) w.addSpacer(5);
@@ -382,14 +450,14 @@ function gross() {
   d.woche.slice(0, 3).forEach((t, i) => {
     if (i) w.addSpacer(4);
     const [ton, ta] = tagesTon(t), g = new LinearGradient();
-    g.colors = [farbe(ton, Math.min(.6, ta * .95)), farbe(ton, .06)]; g.locations = [0, 1]; g.startPoint = new Point(0, .5); g.endPoint = new Point(1, .5);
-    const z = w.addStack(); z.layoutHorizontally(); z.centerAlignContent(); z.size = new Size(0, 47); z.cornerRadius = 14; z.backgroundGradient = g; z.setPadding(0, 10, 0, 8);
+    g.colors = K ? [farbe(ton, Math.min(.5, ta * .8)), farbe("#0a0e20", .55)] : [farbe(ton, Math.min(.6, ta * .95)), farbe(ton, .06)]; g.locations = [0, 1]; g.startPoint = new Point(0, .5); g.endPoint = new Point(1, .5);
+    const z = w.addStack(); z.layoutHorizontally(); z.centerAlignContent(); z.size = new Size(0, 47); z.cornerRadius = K ? 3 : 14; z.backgroundGradient = g; if (K) { z.borderColor = farbe("#efe2c4", .5); z.borderWidth = 1.2; } z.setPadding(0, 10, 0, 8);
     const a = z.addStack(); a.layoutVertically(); a.size = new Size(78, 0);
-    text(a, TAGNAME[t.datum] || WTAG[new Date(t.datum + "T12:00").getDay()], Font.boldRoundedSystemFont(18), WEISS, { zeilen: 1, skala: .7 });
-    text(a, `${t.datum.slice(8, 10)}.${t.datum.slice(5, 7)}.`, Font.mediumSystemFont(13), SOFT);
+    text(a, TAGNAME[t.datum] || WTAG[new Date(t.datum + "T12:00").getDay()], SF.boldRoundedSystemFont(18), WEISS, { zeilen: 1, skala: .7 });
+    text(a, `${t.datum.slice(8, 10)}.${t.datum.slice(5, 7)}.`, SF.mediumSystemFont(13), SOFT);
     const b = z.addStack(); b.layoutVertically(); b.size = new Size(62, 0); b.centerAlignContent();
     const bs = b.addStack(); bs.addSpacer(); symbol(bs, t.symbol, false, 27); bs.addSpacer();
-    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.size = new Size(62, 14); bp.centerAlignContent(); const rt = text(bp, risikoWort(t.regen_prozent), Font.semiboldSystemFont(10.5), BLAU, { zeilen: 1, skala: .6 }); if (rt) rt.centerAlignText(); }   // 11 pt: "sehr hoch" passt ganz, alle Tage gleich gross
+    if (t.regen >= .1 && t.regen_prozent != null) { const bp = b.addStack(); bp.size = new Size(62, 14); bp.centerAlignContent(); const rt = text(bp, risikoWort(t.regen_prozent), SF.semiboldSystemFont(10.5), BLAU, { zeilen: 1, skala: .6 }); if (rt) rt.centerAlignText(); }   // 11 pt: "sehr hoch" passt ganz, alle Tage gleich gross
     z.addSpacer(2);
     const c = z.addStack(); c.layoutVertically(); c.spacing = 2;
     tempBox(c, t.max); tempBox(c, t.min);
@@ -406,17 +474,17 @@ function mittel() {
   w.setPadding(10, 14, 8, 14);
   // eine Kopfzeile: Temperatur, Symbol, Ort und Wetterlage, rechts Hoechst- und Tiefstwert
   const kopf = w.addStack(); kopf.layoutHorizontally(); kopf.centerAlignContent();
-  text(kopf, grad(jetztTemp()), Font.lightRoundedSystemFont(34));
+  plakatTemp(text(kopf, grad(jetztTemp()), SF.lightRoundedSystemFont(34)));
   kopf.addSpacer(6); symbol(kopf, j.symbol, d.nacht, 22); kopf.addSpacer(8);
   const mitte = kopf.addStack(); mitte.layoutVertically(); mitte.size = new Size(masse().breit - 212, 0);   // feste Breite, damit rechts Platz bleibt
   ortZeile(mitte, 13);
-  text(mitte, kurzText() || j.text, Font.mediumSystemFont(12), SOFT, { zeilen: 1, skala: .75 });
+  text(mitte, kurzText() || j.text, SF.mediumSystemFont(12), SOFT, { zeilen: 1, skala: .75 });
   kopf.addSpacer(6);
   const rechts = kopf.addStack(); rechts.layoutVertically(); rechts.size = new Size(78, 0);
-  const ht = rechts.addStack(); ht.addSpacer(); text(ht, `H ${grad(h.max)}  T ${grad(h.min)}`, Font.semiboldRoundedSystemFont(13), WEISS, { zeilen: 1 });
+  const ht = rechts.addStack(); ht.addSpacer(); text(ht, `H ${grad(h.max)}  T ${grad(h.min)}`, SF.semiboldRoundedSystemFont(13), WEISS, { zeilen: 1 });
   const zs = rechts.addStack(); zs.addSpacer();
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
-  text(zs, d.ersatz ? "Ersatzdaten" : alter < 1 ? "gerade" : alter < 60 ? `vor ${alter} min` : `Stand ${d.stand.slice(11, 16)}`, Font.mediumSystemFont(11.5), d.ersatz || veraltet || alter > 45 ? farbe("#ffb340") : SOFT, { zeilen: 1 });
+  text(zs, d.ersatz ? "Ersatzdaten" : alter < 1 ? "gerade" : alter < 60 ? `vor ${alter} min` : `Stand ${d.stand.slice(11, 16)}`, SF.mediumSystemFont(11.5), d.ersatz || veraltet || alter > 45 ? farbe("#ffb340") : SOFT, { zeilen: 1 });
   w.addSpacer(5);
   grafik(w);
 }
@@ -427,11 +495,11 @@ function klein() {
   ortZeile(w, 13);
   w.addSpacer(2);
   const tz = w.addStack(); tz.layoutHorizontally(); tz.centerAlignContent();
-  text(tz, grad(jetztTemp()), Font.lightRoundedSystemFont(42)); tz.addSpacer(); symbol(tz, j.symbol, d.nacht, 26);
-  text(w, j.text, Font.mediumSystemFont(13), SOFT, { zeilen: 1, skala: .7 });
-  text(w, `H ${grad(h.max)}  T ${grad(h.min)}`, Font.semiboldRoundedSystemFont(13.5), WEISS, { zeilen: 1 });
+  plakatTemp(text(tz, grad(jetztTemp()), SF.lightRoundedSystemFont(42))); tz.addSpacer(); symbol(tz, j.symbol, d.nacht, 26);
+  text(w, j.text, SF.mediumSystemFont(13), SOFT, { zeilen: 1, skala: .7 });
+  text(w, `H ${grad(h.max)}  T ${grad(h.min)}`, SF.semiboldRoundedSystemFont(13.5), WEISS, { zeilen: 1 });
   w.addSpacer();
-  text(w, kurzText(), Font.mediumSystemFont(11.5), d.nowcast && d.nowcast.regnet ? BLAU : SOFT, { zeilen: 2, skala: .8 });
+  text(w, kurzText(), SF.mediumSystemFont(11.5), d.nowcast && d.nowcast.regnet ? BLAU : SOFT, { zeilen: 2, skala: .8 });
 }
 
 // Sperrbildschirm: iOS faerbt die Inhalte selbst ein
@@ -440,26 +508,26 @@ function sperrRund() {
   w.addSpacer();
   const s = w.addStack(); s.addSpacer(); const sf = SFSymbol.named((SYM[d.jetzt.symbol] || SYM.wolkig)[d.nacht && SYM[d.jetzt.symbol]?.[2] ? 2 : 0]) || SFSymbol.named("cloud.fill");
   sf.applyFont(Font.systemFont(15)); const im = s.addImage(sf.image); im.imageSize = new Size(17, 17); s.addSpacer();
-  const t = w.addStack(); t.addSpacer(); text(t, grad(jetztTemp()), Font.semiboldRoundedSystemFont(18), WEISS); t.addSpacer();
+  const t = w.addStack(); t.addSpacer(); text(t, grad(jetztTemp()), SF.semiboldRoundedSystemFont(18), WEISS); t.addSpacer();
   w.addSpacer();
 }
 function sperrRechteck() {
   const z = w.addStack(); z.layoutHorizontally(); z.centerAlignContent();
   const sf = SFSymbol.named((SYM[d.jetzt.symbol] || SYM.wolkig)[0]) || SFSymbol.named("cloud.fill");
   sf.applyFont(Font.systemFont(13)); const im = z.addImage(sf.image); im.imageSize = new Size(15, 15); z.addSpacer(4);
-  text(z, grad(jetztTemp()), Font.semiboldRoundedSystemFont(15), WEISS); z.addSpacer(6);
-  text(z, `H ${grad(d.heute.max)} T ${grad(d.heute.min)}`, Font.mediumSystemFont(12), WEISS, { zeilen: 1, skala: .8 });
-  text(w, kurzText(), Font.mediumSystemFont(12.5), WEISS, { zeilen: 2, skala: .8 });
+  text(z, grad(jetztTemp()), SF.semiboldRoundedSystemFont(15), WEISS); z.addSpacer(6);
+  text(z, `H ${grad(d.heute.max)} T ${grad(d.heute.min)}`, SF.mediumSystemFont(12), WEISS, { zeilen: 1, skala: .8 });
+  text(w, kurzText(), SF.mediumSystemFont(12.5), WEISS, { zeilen: 2, skala: .8 });
 }
-function sperrZeile() { text(w, `${grad(jetztTemp())} ${kurzText() || d.jetzt.text}`, Font.mediumSystemFont(12), WEISS, { zeilen: 1 }); }
+function sperrZeile() { text(w, `${grad(jetztTemp())} ${kurzText() || d.jetzt.text}`, SF.mediumSystemFont(12), WEISS, { zeilen: 1 }); }
 
 if (!d) {
-  if (SPERR) text(w, "GigioWetter: keine Daten", Font.mediumSystemFont(12), WEISS, { zeilen: 2 });
+  if (SPERR) text(w, "GigioWetter: keine Daten", SF.mediumSystemFont(12), WEISS, { zeilen: 2 });
   else {
     w.backgroundColor = farbe("#16263a"); w.setPadding(14, 16, 14, 16);
-    text(w, "GigioWetter", Font.boldRoundedSystemFont(18));
+    text(w, "GigioWetter", SF.boldRoundedSystemFont(18));
     w.addSpacer(6);
-    text(w, "Keine Wetterdaten erreichbar. Das Widget versucht es in 15 Minuten wieder.", Font.systemFont(14), SOFT);
+    text(w, "Keine Wetterdaten erreichbar. Das Widget versucht es in 15 Minuten wieder.", SF.systemFont(14), SOFT);
   }
 } else if (FAMILIE === "accessoryCircular") sperrRund();
 else if (FAMILIE === "accessoryRectangular") sperrRechteck();
