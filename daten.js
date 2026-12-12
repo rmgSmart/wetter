@@ -365,9 +365,11 @@ const Wetter = (() => {
       else if (!f.offen && nachts(bis, jetzt) && nachts(von, jetzt)) teile.push(`${art} in der Nacht von ${von.getHours()} bis ${bis.getHours()} Uhr${mischung(f)}`);
       else teile.push(`${art} ${abWann(von, jetzt)}, ${bisWann(bis, jetzt, f.offen)}${mischung(f)}`);
     } else if (!ncNass) {
-      const w = rest.reduce((a, s) => a + s.wolken, 0) / Math.max(rest.length, 1);
-      teile.push(rest.some(s => s.symbol === "nebel") ? "Trocken, zeitweise Nebel" : w >= 85 ? "Trocken und durchgehend bedeckt"
-        : w >= 50 ? "Trocken bei vielen Wolken" : w >= 20 ? "Trocken und zeitweise sonnig" : "Trocken und klar");
+      // Bewoelkung nur ab jetzt; "sonnig" nur, wenn die Sonne in dieser Zeit ueberhaupt noch scheint
+      const ab = rest.filter(s => new Date(s.zeit) >= jetzt - 30 * 60000), r2 = ab.length ? ab : rest;
+      const w = r2.reduce((a, s) => a + s.wolken, 0) / Math.max(r2.length, 1), tagLicht = r2.some(s => !s.nacht);
+      teile.push(r2.some(s => s.symbol === "nebel") ? "Trocken, zeitweise Nebel" : w >= 85 ? "Trocken und durchgehend bedeckt"
+        : w >= 50 ? "Trocken bei vielen Wolken" : w >= 20 ? (tagLicht ? "Trocken und zeitweise sonnig" : "Trocken, zeitweise klar") : "Trocken und klar");
     }
     if (boe >= 40) {                                   // wann und wie stark: Zeitfenster rund um die Spitze
       const grenze = Math.max(40, boe * .8), stark = rest.filter(x => x.boe >= grenze), a = new Date(stark[0].zeit), b = new Date(stark[stark.length - 1].zeit);
