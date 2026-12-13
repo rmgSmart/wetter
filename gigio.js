@@ -15,13 +15,51 @@ const Gigio = (() => {
     rollen:    { w: 355, h: 199, ax: .5,  ay: 1,   hx: .12, hy: .5,  face: -1, k: 0.62 },
     hoch:      { w: 196, h: 220, ax: .5,  ay: 1,   hx: .5,  hy: .04, face: 1, k: 0.8 },
     fressen:   { w: 342, h: 172, ax: .55, ay: 1,   hx: .14, hy: .35, face: -1, k: .68 },
-    g1:        { w: 212, h: 171, ax: .505, ay: 1, hx: .915, hy: .3, face: 1 },
-    g2:        { w: 189, h: 161, ax: .444, ay: 1, hx: .905, hy: .3, face: 1 },
-    g3:        { w: 197, h: 166, ax: .467, ay: 1, hx: .909, hy: .3, face: 1 },
-    g4:        { w: 190, h: 169, ax: .447, ay: 1, hx: .905, hy: .3, face: 1 },
-    g5:        { w: 202, h: 158, ax: .48,  ay: 1, hx: .911, hy: .3, face: 1 },
-    g6:        { w: 217, h: 160, ax: .516, ay: 1, hx: .917, hy: .3, face: 1 },
-    g7:        { w: 230, h: 157, ax: .543, ay: 1, hx: .922, hy: .3, face: 1 },
+    // Gehen, Rennen, Seitenlage aus Videos (24 fps), je Folge gleiche Leinwand, Pfoten auf der Unterkante
+    gh1: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh2: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh3: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh4: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh5: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh6: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh7: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh8: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh9: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh10: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh11: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh12: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh13: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh14: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh15: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh16: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh17: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh18: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh19: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh20: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh21: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh22: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh23: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    gh24: { w: 213, h: 182, ax: .5, ay: 1, hx: .9, hy: .3, face: 1 },
+    rn1: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn2: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn3: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn4: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn5: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn6: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn7: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn8: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn9: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn10: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn11: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    rn12: { w: 296, h: 144, ax: .5, ay: 1, hx: .9, hy: .22, face: 1, k: 1 },
+    sa1: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa2: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa3: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa4: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa5: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa6: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa7: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
+    sa8: { w: 325, h: 72, ax: .5, ay: 1, hx: .92, hy: .2, face: 1, k: 1 },
     renn1:     { w: 172, h: 145, ax: .39,  ay: 1, hx: .895, hy: .3, face: 1 },
     renn2:     { w: 190, h: 147, ax: .447, ay: 1, hx: .905, hy: .3, face: 1 },
     renn3:     { w: 155, h: 162, ax: .323, ay: 1, hx: .884, hy: .3, face: 1 },
@@ -65,12 +103,6 @@ const Gigio = (() => {
     sp6: { w: 113, h: 70, ax: .5, ay: 1, hx: .85, hy: .1, face: 1, k: 1.38 },
     sp7: { w: 132, h: 65, ax: .5, ay: 1, hx: .85, hy: .1, face: 1, k: 1.38 },
     sp8: { w: 138, h: 62, ax: .5, ay: 1, hx: .85, hy: .1, face: 1, k: 1.38 },
-    lauf1: { w: 229, h: 166, ax: 0.491, ay: 1, hx: 0.913, hy: .3, face: 1, k: 0.9 },
-    lauf2: { w: 229, h: 166, ax: 0.491, ay: 1, hx: 0.913, hy: .3, face: 1, k: 0.9 },
-    lauf3: { w: 236, h: 163, ax: 0.506, ay: 1, hx: 0.915, hy: .3, face: 1, k: 0.9 },
-    lauf4: { w: 234, h: 165, ax: 0.501, ay: 1, hx: 0.915, hy: .3, face: 1, k: 0.9 },
-    lauf5: { w: 222, h: 155, ax: 0.474, ay: 1, hx: 0.910, hy: .3, face: 1, k: 0.9 },
-    lauf6: { w: 216, h: 180, ax: 0.460, ay: 1, hx: 0.907, hy: .3, face: 1, k: 0.9 },
     sl1: { w: 98, h: 106, ax: 0.541, ay: 1, hx: .8, hy: .08, face: 1, k: 1.8 },
     sl2: { w: 131, h: 103, ax: 0.656, ay: 1, hx: .8, hy: .08, face: 1, k: 1.8 },
     sl3: { w: 142, h: 77, ax: 0.683, ay: 1, hx: .8, hy: .08, face: 1, k: 1.8 },
@@ -125,10 +157,6 @@ const Gigio = (() => {
     sw6: { w: 177, h: 224, ax: 0.650, ay: 1, hx: 0.5, hy: 0.03, face: 1, k: 0.84 },
     sw7: { w: 194, h: 224, ax: 0.680, ay: 1, hx: 0.5, hy: 0.03, face: 1, k: 0.84 },
     sw8: { w: 173, h: 223, ax: 0.642, ay: 1, hx: 0.5, hy: 0.03, face: 1, k: 0.84 },
-    ss1: { w: 243, h: 70, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
-    ss2: { w: 243, h: 70, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
-    ss3: { w: 242, h: 70, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
-    ss4: { w: 242, h: 70, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
     sr1: { w: 242, h: 71, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
     sr2: { w: 238, h: 79, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
     sr3: { w: 241, h: 78, ax: 0.500, ay: 1, hx: 0.85, hy: 0.2, face: 1, k: 1.30 },
@@ -154,8 +182,8 @@ const Gigio = (() => {
     kopf_m:    { w: 104, h: 213, ax: .5, ay: 1, hx: .5,  hy: .03, face: 1 },
     kopf_r:    { w: 103, h: 212, ax: .5, ay: 1, hx: .55, hy: .03, face: 1 },
   };
-  const GEHEN = ["g1", "g2", "g3", "g4", "g5", "g6", "g7"], RENNEN = ["lauf1", "lauf2", "lauf3", "lauf4", "lauf5", "lauf6"];
-  const GANG = /^(g\d|renn|lauf|ducken|st8|sp8)/, LIEGT0 = new Set(["sphinx", "seite", "ruecken", "kante", "liegen_vorne", "liegen_lang", "rollen", "ro8", "hl8"]), LIEGT = { has: v => LIEGT0.has(v) || /^(ss|sr|ku)\d/.test(v) };
+  const GEHEN = Array.from({ length: 24 }, (_, i) => "gh" + (i + 1)), RENNEN = Array.from({ length: 12 }, (_, i) => "rn" + (i + 1));
+  const GANG = /^(gh\d|rn\d|renn|ducken|st8|sp8)/, LIEGT0 = new Set(["sphinx", "seite", "ruecken", "kante", "liegen_vorne", "liegen_lang", "rollen", "ro8", "hl8"]), LIEGT = { has: v => LIEGT0.has(v) || /^(sa|sr|ku)\d/.test(v) };
   const reihe = (p, von, bis, t) => { const l = []; for (let i = von; von <= bis ? i <= bis : i >= bis; i += von <= bis ? 1 : -1) l.push([p + i, t]); return l; };
   const K = .34;                                   // px am Bildschirm je Bildpixel
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -237,7 +265,7 @@ const Gigio = (() => {
   }
 
   // Bewegungsablauf: Zwischenposen abspielen (aufstehen, hinsetzen, hinlegen), dann die Zielpose
-  const gangPose = () => cat.walk && cat.walk.v > 85 ? RENNEN[cat.step % 6] : GEHEN[cat.step % 7];
+  const gangPose = () => cat.walk && cat.walk.v > 85 ? RENNEN[cat.step % RENNEN.length] : GEHEN[cat.step % GEHEN.length];
   function folge(list, end) {
     if (!list.length || still) { if (end) setPose(end); return 0; }
     cat.seq = { list, i: 0, t: 0, end }; setPose(list[0][0], false, 160);
@@ -338,7 +366,7 @@ const Gigio = (() => {
       case "talk": zeige("sitzen", "sitz"); cat.dur = 3.2; sag(pick(Math.random() < .6 ? SAGT[weather] : SAGT.allg)); break;
       case "angelehnt": zeige("angelehnt", "sitz"); cat.dur = weather === "nacht" ? lang(8, 14) : lang(4, 8); cat.zzT = 2; break;
       case "sphinx": zeige("sphinx", "lieg"); cat.dur = lang(3, 6); break;
-      case "seite": { cat.dur = weather === "nacht" ? lang(12, 22) : lang(6, 11); const a = reihe("ss", 1, 4, .85); let l = []; for (let t = 0; t < cat.dur; t += 3.4) l = l.concat(a); zeige("ss1", "lieg", l); cat.t = Math.min(cat.t, 0); cat.dur = .3; cat.zzT = 2; break; }
+      case "seite": { cat.dur = weather === "nacht" ? lang(12, 22) : lang(6, 11); const a = reihe("sa", 1, 8, .4); let l = []; for (let t = 0; t < cat.dur; t += 3.2) l = l.concat(a); zeige("sa1", "lieg", l); cat.t = Math.min(cat.t, 0); cat.dur = .3; cat.zzT = 2; break; }
       case "ruecken": { cat.dur = weather === "nacht" ? lang(12, 22) : lang(6, 11); const a = reihe("sr", 1, 8, .8); let l = []; for (let t = 0; t < cat.dur; t += 6.4) l = l.concat(a); zeige("sr1", "lieg", l); cat.dur = .3; cat.zzT = 2; break; }
       case "kante": zeige("kante", "lieg"); cat.dur = weather === "nacht" ? lang(8, 14) : lang(4, 8); cat.zzT = 2.5; break;
       case "gaehnen": zeige("gaehnen", "sitz"); cat.dur = 1.8; if (Math.random() < .4) sag("Gähn.", 1200); break;
@@ -513,9 +541,9 @@ const Gigio = (() => {
       else if (cat.walk) {           // echter Schrittzyklus mit vier Fotos
         const d = cat.walk.to - cat.x, s = Math.min(Math.abs(d), cat.walk.v * dt);
         cat.x += Math.sign(d) * s; cat.dir = Math.sign(d) || cat.dir; cat.stepDist = (cat.stepDist || 0) + s;
-        const renn = cat.walk.v > 85, schritt = renn ? 11 : 6.5;
+        const renn = cat.walk.v > 85, schritt = renn ? 7.5 : 3.3;   // Bildwechsel im Rhythmus der Videos, damit die Pfoten nicht rutschen
         if (cat.stepDist > schritt) { cat.stepDist = 0; cat.step++; setPose(gangPose(), false); }
-        sy += Math.abs(Math.sin((cat.step + cat.stepDist / schritt) * Math.PI / (renn ? 3 : 3.5))) * (renn ? .03 : .01);
+        sy += Math.abs(Math.sin((cat.step + cat.stepDist / schritt) * Math.PI / (renn ? 6 : 12))) * (renn ? .008 : .002);   // die neuen Phasen wippen schon selbst
         if (cat.ausreissen && (cat.x > layer.clientWidth + 60 || cat.x < -60)) {
           const vis = plats.map((q, i) => i).filter(i => visible(plats[i]) && i !== cat.plat), von = -cat.ausreissen;
           cat.plat = vis.length ? pick(vis) : cat.plat; const q = plats[cat.plat]; cat.y = q.y;
