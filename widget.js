@@ -525,7 +525,7 @@ function grafik(stack) {
 function gross() {
   const j = d.jetzt, h = d.heute;
   w.setPadding(12, 16, K ? 14 : 8, 16);
-  if (K) { w.addSpacer(Math.max(0, KOPF_ENDE - 12 + 7)); }                 // Kosmos: der Kopf ist ins Hintergrundbild gezeichnet
+  if (K) { w.addSpacer(Math.max(0, KOPF_ENDE - 12 + 5)); }                 // Kosmos: der Kopf ist ins Hintergrundbild gezeichnet
   else {
   // Kopf: Ort, Temperatur, Symbol, Sonne
   const kopf = w.addStack(); kopf.layoutHorizontally(); kopf.topAlignContent();
@@ -548,8 +548,9 @@ function gross() {
   // Zusammenfassung wie in der App (der Nowcast steckt schon drin), ohne den Satz zur Temperatur (steht in den Kaestchen)
   const teile = (h.satz || "").split(/(?<=\.)\s+/);
   const satz = teile.filter(x => !/^(Höchstwert|Die Temperatur|Bis Mitternacht kühlt|In der Nacht kühlt)/i.test(x)).join(" ");
-  const satzS = w.addStack(); satzS.size = new Size(0, K ? 37 : 34); satzS.layoutVertically();      // feste Hoehe: zwei Zeilen sind immer sicher
-  text(satzS, satz, SF.systemFont(13.5), SOFT, { zeilen: 2, skala: .8 });
+  const satzS = w.addStack(); satzS.size = new Size(0, K ? 44 : 34); satzS.layoutVertically();      // feste Hoehe: zwei Zeilen sind immer sicher
+  if (K) { satzS.backgroundColor = farbe("#c8242b"); satzS.cornerRadius = 4; satzS.borderColor = farbe("#5e1214"); satzS.borderWidth = 1.2; satzS.setPadding(4, 10, 4, 10); satzS.centerAlignContent(); }   // rote Funktafel wie in der App
+  text(satzS, satz, SF.systemFont(13.5), K ? farbe("#f3e6c8") : SOFT, { zeilen: 2, skala: .8 });
   w.addSpacer(5);
 
   if (grafik(w)) w.addSpacer(5);
