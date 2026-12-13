@@ -218,7 +218,7 @@ function kosmosKopf(dc, sky, bw) {
   // Ort und Stand auf der Messingplakette
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
   const stand = d.ersatz ? (d.ersatz === "alt" ? `GEOSPHERE ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "DATEN 1010 WIEN" : "OPEN-METEO") : alter < 1 ? "GERADE AKTUALISIERT" : alter < 60 ? `VOR ${alter} MIN` : `STAND ${d.stand.slice(11, 16)}`;
-  const tt = grad(jetztTemp()); let tg = 96; let tw = russoBreite(tt, tg, -1.5); if (tw > bw * .56) { tg *= bw * .56 / tw; tw = bw * .56; }
+  const tt = grad(jetztTemp()); let tg = 84; let tw = russoBreite(tt, tg, -1.5); if (tw > bw * .56) { tg *= bw * .56 / tw; tw = bw * .56; }
   const ortT = String(d.ort || "").toUpperCase(), gr0 = 9.5, ab0 = .9;
   let bo = russoBreite(ortT, gr0, ab0) + 12 + russoBreite(stand, gr0, ab0), gr = gr0;
   const boMax = Math.min(bw * .62, bw - 14 - (x0 + tw + 14) - 30);   // die Plakette bleibt rechts neben der Temperatur
@@ -239,13 +239,13 @@ function kosmosKopf(dc, sky, bw) {
   // schraeges rotes Band mit der Wetterlage
   const lage = String(d.jetzt.text || "").toUpperCase(), bg = 14.5, bab = 1.1;
   let lb = russoBreite(lage, bg, bab), bgr = bg; if (lb > bw * .58) { bgr = bg * bw * .58 / lb; lb = bw * .58; }
-  const by = tb + 9, bhh = 27, bwid = lb + 28, sk = bhh * .21;
+  const by = tb + 7, bhh = 25, bwid = lb + 28, sk = bhh * .21;
   const band = (dx, dy, f) => { const q = new Path(); q.move(new Point(x0 + sk + dx, by + dy)); q.addLine(new Point(x0 + bwid + sk + dx, by + dy)); q.addLine(new Point(x0 + bwid + dx, by + bhh + dy)); q.addLine(new Point(x0 + dx, by + bhh + dy)); q.closeSubpath(); dc.addPath(q); dc.setFillColor(f); dc.fillPath(); };
   band(3, 3, SCHW); band(0, 0, farbe("#c8242b"));
   russo(dc, lage, x0 + 14 + sk * .3, by + bhh / 2 + RUSSO.cap * bgr / RUSSO.upm / 2, bgr, CREME, bab, .21);
   // dunkle Plakette: Hoechst- und Tiefstwert, Sonnenzeiten
-  const h = d.heute, wert = `H: ${grad(h.max)}  T: ${grad(h.min)}`, sonne = `  ·  SONNE ${h.sonnenaufgang} BIS ${h.sonnenuntergang}`, pg = 11, pab = .8;
-  const pwid = russoBreite(wert + sonne, pg, pab) + 22, pyy = by + bhh + 8, phh = 22;
+  const h = d.heute, wert = `H: ${grad(h.max)}  T: ${grad(h.min)}`, sonne = `  ·  SONNE ${h.sonnenaufgang} BIS ${h.sonnenuntergang}`, pg = 10.5, pab = .8;
+  const pwid = russoBreite(wert + sonne, pg, pab) + 22, pyy = by + bhh + 6, phh = 20;
   const r2 = new Path(); r2.addRect(new Rect(x0, pyy, pwid, phh)); dc.addPath(r2); dc.setFillColor(farbe("#0a0e20", .55)); dc.fillPath();
   const pbl = pyy + phh / 2 + RUSSO.cap * pg / RUSSO.upm / 2;
   const wv = russo(dc, wert, x0 + 10, pbl, pg, CREME, pab);
@@ -525,7 +525,7 @@ function grafik(stack) {
 function gross() {
   const j = d.jetzt, h = d.heute;
   w.setPadding(12, 16, K ? 14 : 8, 16);
-  if (K) { w.addSpacer(Math.max(0, KOPF_ENDE - 12 + 5)); }                 // Kosmos: der Kopf ist ins Hintergrundbild gezeichnet
+  if (K) { w.addSpacer(Math.max(0, KOPF_ENDE - 12 + 6)); }                 // Kosmos: der Kopf ist ins Hintergrundbild gezeichnet
   else {
   // Kopf: Ort, Temperatur, Symbol, Sonne
   const kopf = w.addStack(); kopf.layoutHorizontally(); kopf.topAlignContent();
