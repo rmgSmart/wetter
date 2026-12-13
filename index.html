@@ -240,7 +240,8 @@ html.cat-on .hero .loc { position: absolute; top: 12px; left: 52px; right: 52px;
   background: var(--lift); border: .5px solid var(--line); box-shadow: inset 0 .5px 0 var(--glass-edge); -webkit-tap-highlight-color: transparent; }
 .feedbtn:active { transform: scale(.96); }
 .catmode label { flex: 1; min-width: 0; }
-html.cat-on .feedbtn { display: inline-flex; }
+.feedbtn { display: inline-flex; visibility: hidden; }
+html.cat-on .feedbtn { visibility: visible; }
 .feedbtn svg { width: 24px; height: 24px; }
 .feedbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .catmode { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
@@ -755,11 +756,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612131056"></script>
-<script src="gigio.js?v=202612131056"></script>
+<script src="daten.js?v=202612131100"></script>
+<script src="gigio.js?v=202612131100"></script>
 <script>
-const VERSION = "202612131056";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.116";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612131100";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.117";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -984,8 +985,8 @@ function cardDetails(d) {
   t.push(tile("Luftfeuchte", m && m.feuchte != null ? m.feuchte : j.feuchte, "%"));
   t.push(tile("Taupunkt", grad(m && m.taupunkt != null ? m.taupunkt : j.taupunkt)));
   t.push(tile("Bewölkung", j.wolken, "%"));
-  const druck = m && m.druck != null ? m.druck : j.druck;
-  t.push(tile("Luftdruck", druck != null ? Math.round(druck) : "?", "hPa" + (h.drucktrend ? ", " + h.drucktrend : "")));
+  const druck = m && m.druck != null ? m.druck : j.druck != null ? j.druck : (d.stunden || []).find(s => s.druck != null)?.druck;   // Messung, Modell jetzt, sonst die naechste Stunde mit Wert
+  if (druck != null) t.push(tile("Luftdruck", Math.round(druck), "hPa" + (h.drucktrend ? ", " + h.drucktrend : "")));   // ohne Wert keine Kachel statt "?"
   t.push(tile(`Niederschlag ${bis}`, de(h.regen_rest), "mm"));
   if (j.risiko_prozent != null) t.push(tile("Niederschlagsrisiko jetzt", `<span class="klein">${risikoWort(j.risiko_prozent)}</span>`));
   t.push(tile("Sonnenschein heute", de(h.sonne_h), h.sonne_h === 1 ? "Stunde" : "Stunden"));
@@ -1501,7 +1502,12 @@ setzeThema((() => { try { const t = localStorage.getItem("thema"); return t === 
 /* ---------- Gigio Mode ---------- */
 const schalter = $("catmode");
 function katze(an, spaeter = false) {
+  // Der Kopf bekommt im Gigio Mode oben Platz fuer die Katze. Damit die Seite beim Umschalten nicht springt,
+  // bleibt der Schalter an derselben Stelle auf dem Bildschirm: die Hoehenaenderung wird beim Scrollen ausgeglichen.
+  const vorher = schalter.getBoundingClientRect().top;
   document.documentElement.classList.toggle("cat-on", an);
+  const diff = schalter.getBoundingClientRect().top - vorher;
+  if (diff) window.scrollBy(0, diff);
   try { localStorage.setItem("katzenmodus", an ? "1" : "0"); } catch (e) {}
   if (an) setTimeout(() => requestAnimationFrame(() => Gigio.an()), spaeter ? 1200 : 0); else Gigio.aus();
 }
