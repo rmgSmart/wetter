@@ -189,10 +189,26 @@ const Gigio = (() => {
   let plats = [], platsT = -1e9, platsNeu = true;
   function platforms() {
     const m = main.getBoundingClientRect(), list = [];
-    const t = document.getElementById("temp"); if (!t) return list; const tr = t.getBoundingClientRect();
-    list.push({ kind: "temp", x1: tr.left - m.left + 30, x2: tr.right - m.left - 10, y: tr.top - m.top + tr.height * .14 });
+    const t = document.getElementById("temp"); if (!t) return list;
+    const z = zifferOben(t);
+    if (z) list.push({ kind: "temp", x1: z.x1 - m.left + 8, x2: z.x2 - m.left - 8, y: z.y - m.top });
+    else { const tr = t.getBoundingClientRect(); list.push({ kind: "temp", x1: tr.left - m.left + 30, x2: tr.right - m.left - 10, y: tr.top - m.top + tr.height * .14 }); }
     document.querySelectorAll("main .card").forEach(c => { const r = c.getBoundingClientRect(); list.push({ kind: "card", x1: r.left - m.left + 40, x2: r.right - m.left - 40, y: r.top - m.top + 1 }); });
     return list;
+  }
+  // Oberkante der Ziffern (ohne Schatten, Gradzeichen und reservierten Leerraum), unabhaengig von Schrift und Look:
+  // x aus der Textbreite, y aus der Grundlinie minus der echten Glyphenhoehe
+  const messer = document.createElement("canvas").getContext("2d");
+  function zifferOben(t) {
+    const w = t.querySelector(".wert") || t, txt = [...w.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!txt) return null;
+    const rg = document.createRange(); rg.selectNodeContents(txt); const rr = rg.getBoundingClientRect();
+    if (!rr.width) return null;
+    const mark = document.createElement("span"); mark.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    w.insertBefore(mark, txt.nextSibling); const basis = mark.getBoundingClientRect().top; mark.remove();
+    const cs = getComputedStyle(w); messer.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const hoch = messer.measureText(txt.textContent.trim()).actualBoundingBoxAscent || parseFloat(cs.fontSize) * .7;
+    return { x1: rr.left, x2: rr.right, y: basis - hoch };
   }
   const visible = p => { const yy = p.y + main.getBoundingClientRect().top; return yy > 80 && yy < innerHeight - 20; };
 
