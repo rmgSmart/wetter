@@ -91,11 +91,11 @@ footer { text-align: center; }
 .astro .mond svg { width: 22px; height: 22px; color: var(--soft); }
 .astro .mond b { font-size: 12.5px; font-weight: 500; line-height: 1.15; color: var(--soft); }
 .astro svg.schieber { display: none; }
-/* Grosse Temperatur in den linksbuendigen Looks: Platz fuer zwei Ziffern reserviert, die Zahl steht rechts darin.
-   So bleiben Einerstelle und Gradzeichen an ihrem Platz, wenn die Temperatur zweistellig wird. */
+/* Grosse Temperatur in den linksbuendigen Looks: Platz fuer zwei Ziffern reserviert, eine einstellige Zahl steht in der Mitte davon,
+   rueckt also um die halbe Ziffernbreite nach rechts. */
 .hero .temp .geist { display: none; }
 :root[data-theme] .hero .temp .zahl { display: inline-grid; }
-:root[data-theme] .hero .temp .zahl > span { grid-area: 1 / 1; justify-self: end; }
+:root[data-theme] .hero .temp .zahl > span { grid-area: 1 / 1; justify-self: center; }
 :root[data-theme] .hero .temp .geist { display: inline; visibility: hidden; }
 :root[data-theme="kosmos"] .astro svg.bogen { display: none; }
 :root[data-theme="kosmos"] .astro svg.schieber { display: block; width: 100%; height: auto; overflow: visible; }
@@ -755,11 +755,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612131053"></script>
-<script src="gigio.js?v=202612131053"></script>
+<script src="daten.js?v=202612131056"></script>
+<script src="gigio.js?v=202612131056"></script>
 <script>
-const VERSION = "202612131053";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.115";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612131056";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.116";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -1077,7 +1077,7 @@ function renderJetzt() {
   const veraltet = !DEMO && alt > 45;
   $("stale").hidden = true; document.documentElement.classList.toggle("veraltet", !!veraltet);
   const mess = d.messung && Date.now() - new Date(d.messung.zeit).getTime() < 60 * 60000 ? d.messung : null;
-  $("temp").innerHTML = `<span class="zahl"><span class="geist" aria-hidden="true">88</span><span class="wert">${zahl(mess ? mess.temp : d.jetzt.temp)}</span></span><sup id="deg">°</sup>`;
+  $("temp").innerHTML = `<span class="zahl"><span class="geist" aria-hidden="true">88<sup>°</sup></span><span class="wert">${zahl(mess ? mess.temp : d.jetzt.temp)}<sup id="deg">°</sup></span></span>`;
   const hinweis = d.ersatz === "alt" ? `GeoSphere gerade nicht erreichbar, Vorhersage von ${d.geoStand.slice(11, 16)} Uhr`
     : d.ersatz === "openmeteo" ? "GeoSphere nicht erreichbar, Ersatzdaten von Open-Meteo"
     : d.ersatz === "wien" ? "Genaue Vorhersage gerade nicht erreichbar, Werte für Wien Innere Stadt" : "";
