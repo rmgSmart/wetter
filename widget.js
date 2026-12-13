@@ -218,7 +218,10 @@ function kosmosKopf(dc, sky, bw) {
   // Ort und Stand auf der Messingplakette
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
   const stand = d.ersatz ? (d.ersatz === "alt" ? `GEOSPHERE ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "DATEN 1010 WIEN" : "OPEN-METEO") : alter < 1 ? "GERADE AKTUALISIERT" : alter < 60 ? `VOR ${alter} MIN` : `STAND ${d.stand.slice(11, 16)}`;
-  const tt = grad(jetztTemp()); let tg = 84; let tw = russoBreite(tt, tg, -1.5); if (tw > bw * .56) { tg *= bw * .56 / tw; tw = bw * .56; }
+  // Platz fuer zwei Ziffern reserviert, die Zahl steht rechts darin: Einerstelle und Gradzeichen bleiben an ihrem Platz, wenn es zweistellig wird
+  const tt = grad(jetztTemp()); let tg = 84; let tw = Math.max(russoBreite(tt, tg, -1.5), russoBreite("88°", tg, -1.5));
+  if (tw > bw * .56) { tg *= bw * .56 / tw; tw = bw * .56; }
+  const tx = x0 + tw - russoBreite(tt, tg, -1.5);
   const ortT = String(d.ort || "").toUpperCase(), gr0 = 9.5, ab0 = .9;
   let bo = russoBreite(ortT, gr0, ab0) + 12 + russoBreite(stand, gr0, ab0), gr = gr0;
   const boMax = Math.min(bw * .62, bw - 14 - (x0 + tw + 14) - 30);   // die Plakette bleibt rechts neben der Temperatur
@@ -234,8 +237,8 @@ function kosmosKopf(dc, sky, bw) {
   // Temperatur
   // Temperatur gross ganz oben links; bei langen Werten (z. B. -12°) kleiner, damit sie nicht in die Erde laeuft
   const tb = 14 + RUSSO.cap * tg / RUSSO.upm;
-  russo(dc, tt, x0 + 4, tb + 4, tg, hell ? SCHW : farbe("#c8242b"), -1.5);
-  russo(dc, tt, x0, tb, tg, CREME, -1.5);
+  russo(dc, tt, tx + 4, tb + 4, tg, hell ? SCHW : farbe("#c8242b"), -1.5);
+  russo(dc, tt, tx, tb, tg, CREME, -1.5);
   // schraeges rotes Band mit der Wetterlage
   const lage = String(d.jetzt.text || "").toUpperCase(), bg = 14.5, bab = 1.1;
   let lb = russoBreite(lage, bg, bab), bgr = bg; if (lb > bw * .58) { bgr = bg * bw * .58 / lb; lb = bw * .58; }
