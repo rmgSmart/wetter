@@ -756,11 +756,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612131255"></script>
-<script src="gigio.js?v=202612131255"></script>
+<script src="daten.js?v=202612150842"></script>
+<script src="gigio.js?v=202612150842"></script>
 <script>
-const VERSION = "202612131255";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.119";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612150842";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.120";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -1119,6 +1119,7 @@ function renderJetzt() {
   $("satz").textContent = d.heute.satz;
   const cards = { astro: () => astroHTML, stunden: cardStunden, regen: cardRegen, wind: cardWind, details: cardDetails, woche: cardWoche };
   $("cards").innerHTML = orderFor(ch).map(k => cards[k](d)).join("") + (DEMO ? cardEntwurf() : "");
+  regenAusgleichen();
   $("fuss").innerHTML = `Daten: ${d.quellen.join(", ")}${d.standortFrei || d.gewaehlt ? ", Ortsname © OpenStreetMap" : ""}.` + (d.modelllauf ? ` Modelllauf ${new Date(d.modelllauf).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr.` : "");
   $("fuss").innerHTML += `<div class="version">GigioWetter Version ${NUMMER} vom ${VERSION.slice(6, 8)}.${VERSION.slice(4, 6)}.${VERSION.slice(0, 4)}, ${VERSION.slice(8, 10)}:${VERSION.slice(10, 12)} Uhr</div>`;
   const wl = nacht ? "nacht" : ["sonnig", "heiter", "hitze", "frost"].includes(ch) ? "sonne" : ch === "sturm" ? "wind" : "regen";
@@ -1395,9 +1396,22 @@ function tagUmschalten(knopf) {
   klappe(reihe.lastElementChild, true, () => Gigio.neu());
 }
 // Niederschlag 3 Std und 24 Std: Karte wechselt die Hoehe weich, der Inhalt blendet kurz ein
+// Die Regenkarte ist in beiden Ansichten (3 Std und 24 Std) gleich hoch, damit beim Umschalten nichts darunter springt:
+// die andere Ansicht wird unsichtbar in derselben Breite gebaut und gemessen, die Karte bekommt die groessere Hoehe als Mindesthoehe.
+function regenAusgleichen() {
+  const k = document.querySelector('[data-karte="regen"]'); if (!k || !DATA || !k.querySelector("[data-rv]")) return;
+  k.style.minHeight = "";
+  const merk = regenView, jetzt = k.querySelector('[data-rv][aria-pressed="true"]')?.dataset.rv;
+  regenView = jetzt === "3h" ? "24h" : "3h"; const html = cardRegen(DATA); regenView = merk;
+  const probe = document.createElement("div"); probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${k.offsetWidth}px`;
+  probe.innerHTML = html; k.parentNode.appendChild(probe);
+  const h = Math.max(k.offsetHeight, probe.firstElementChild ? probe.firstElementChild.offsetHeight : 0); probe.remove();
+  k.style.minHeight = h + "px";
+}
 function regenUmschalten(v) {
   const alt = document.querySelector('[data-karte="regen"]'), h0 = alt ? alt.offsetHeight : 0;
   regenView = v; const neu = ersetze("regen", cardRegen);
+  if (neu) regenAusgleichen();
   if (!bewegt(neu)) return;
   const h1 = neu.offsetHeight;
   if (h0 && Math.abs(h1 - h0) > 1) { neu.style.overflow = "hidden"; neu.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 200, easing: SANFT }).onfinish = () => { neu.style.overflow = ""; Gigio.neu(); }; }
