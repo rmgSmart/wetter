@@ -757,11 +757,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612150848"></script>
-<script src="gigio.js?v=202612150848"></script>
+<script src="daten.js?v=202612171559"></script>
+<script src="gigio.js?v=202612171559"></script>
 <script>
-const VERSION = "202612150848";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.122";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612171559";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.123";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -937,7 +937,8 @@ function cardRegen(d) {
   nc.forEach((q, i) => {
     const x = x0 + i * rw, v = q.regen * 4;
     if (v > 0) bars += `<rect x="${(x + .6).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(rw - 1.2).toFixed(1)}" height="${Math.max(H - y(v), 1.5).toFixed(1)}" rx="1.5" fill="var(--wet)"/>`;
-    if (i % 4 === 3 && i < nc.length - 1) ticks += `<text x="${(x + rw).toFixed(1)}" y="${H + 14}" text-anchor="middle">${q.zeit.slice(11, 16)}</text>`;
+    // volle Stunden wie beim Modell nur als Stundenzahl ("17"), nicht "16:45"
+    if (q.zeit.slice(14, 16) === "00" && i < nc.length - 1) ticks += `<text x="${(x + rw).toFixed(1)}" y="${H + 14}" text-anchor="middle">${hh(q.zeit)}</text>`;
   });
   st.forEach((q, i) => {
     const x = xm + i * mw, p90 = q.regen_p90 || 0;
