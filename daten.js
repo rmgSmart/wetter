@@ -158,9 +158,12 @@ const Wetter = (() => {
       const j = await hole(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&zoom=18&accept-language=de`, 8000);
       const a = j.address || {}, stadt = a.city || a.town || a.village || a.municipality || a.county || "";
       const name = [a.postcode, stadt].filter(Boolean).join(" ") || "Unbekannter Ort";
-      try { localStorage.setItem(key, name); } catch (e) {}
+      try { localStorage.setItem(key, name); localStorage.setItem("ort:letzt", JSON.stringify({ lat, lon, name })); } catch (e) {}
       return name;
-    } catch (e) { return `${lat.toFixed(2)}, ${lon.toFixed(2)}`; }
+    } catch (e) {                                       // Name nicht abrufbar: der letzte bekannte, wenn er ganz in der Naehe ist
+      try { const l = JSON.parse(localStorage.getItem("ort:letzt")); if (l && km(lat, lon, l.lat, l.lon) < 1) return l.name; } catch (x) {}
+      return "Aktueller Standort";
+    }
   }
 
   /* ---------- Messwerte der naechsten Station (TAWES, alle 10 Minuten) ---------- */
@@ -568,8 +571,8 @@ const Wetter = (() => {
     const omBasis = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&timezone=auto&forecast_days=8`
       + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,sunshine_duration,uv_index_max&current=uv_index";
     const omStd = omBasis + OM_STD;
-    // stuendlich auch in Oesterreich: fuellt den Tag auf, an dem die GeoSphere-Vorhersage endet. Das Widget zeigt nur drei Tage und braucht das nicht.
-    const omUrl = opt.widget ? omBasis : omStd, rest = opt.frist ? Math.max(1500, opt.frist - Date.now()) : null;
+    // stuendlich auch in Oesterreich: fuellt den Tag auf, an dem die GeoSphere-Vorhersage endet. Auch das Widget: sonst fehlen bei "Heute" die Stunden vor dem ersten Laden.
+    const omUrl = omStd, rest = opt.frist ? Math.max(1500, opt.frist - Date.now()) : null;
     const messP = roh ? Promise.resolve(null) : imGebiet ? messung(lat, lon).catch(() => null) : Promise.resolve(null), luftP = roh || opt.widget ? Promise.resolve(null) : luft(lat, lon).catch(() => null);   // Luft und Pollen zeigt das Widget nicht
     // Ensemble (Regenwahrscheinlichkeit) und Nowcast sind oft langsam: nicht darauf warten, sondern nachreichen
     const ensP = roh ? Promise.resolve(roh.ens) : imGebiet ? hole(`${GEO}/ensemble-v2-1h-1km?${ll}&parameters=tp_p10,tp_p50,tp_p90,2t_p10,2t_p90,10fg_p90`).catch(() => null) : Promise.resolve(null);

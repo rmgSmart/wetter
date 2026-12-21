@@ -1,7 +1,7 @@
 // GIGIOWETTER Widget fuer Scriptable: gross, mittel, klein und fuer den Sperrbildschirm
 // Wird vom kleinen Lader-Skript in Scriptable geholt. Die Wetterdaten kommen aus derselben daten.js wie die Web-App,
 // dadurch zeigt das Widget immer dieselben Werte wie GigioWetter.
-// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch, dark oder kosmos.
+// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch, bauhaus oder kosmos.
 
 const START = Date.now(), FRIST = START + 12000;   // Zeitbudget: iOS bricht zu lange Laeufe ab, dann bliebe das alte Bild stehen
 const BASIS = "https://rmgsmart.github.io/wetter/";
@@ -9,8 +9,8 @@ const fm = FileManager.local(), dir = fm.documentsDirectory();
 const datei = n => fm.joinPath(dir, "gigiowetter-" + n);
 const FAMILIE = config.widgetFamily || "large";
 const PARAM = String(args.widgetParameter || "").toLowerCase();
-const LOOK = /klass/.test(PARAM) ? "klassisch" : /kosmos|sowjet|retro|space|sputnik/.test(PARAM) ? "kosmos" : /dark|dunkel|gigio|fell/.test(PARAM) ? "dark" : "modern";
-const K = LOOK === "kosmos";   // frueher "gigio" (Fell) ist jetzt Dark
+const LOOK = FAMILIE.startsWith("accessory") ? "modern" : /klass/.test(PARAM) ? "klassisch" : /kosmos|sowjet|retro|space|sputnik/.test(PARAM) ? "kosmos" : /bauhaus|dark|dunkel|gigio|fell/.test(PARAM) ? "bauhaus" : "modern";
+const K = LOOK === "kosmos", B = LOOK === "bauhaus";   // fruehere Parameter "gigio" und "dark" zeigen Bauhaus, wie in der App; am Sperrbildschirm faerbt iOS selbst ein
 const SPERR = FAMILIE.startsWith("accessory");
 
 /* ---------- Browser-Ersatz, damit daten.js in Scriptable laeuft ---------- */
@@ -78,7 +78,7 @@ async function holeDaten() {
 
 // Laufen mehrere Widgets kurz hintereinander (Home-Bildschirm und Sperrbildschirm), teilen sie sich die Daten der letzten 10 Minuten
 const LETZTE = datei("letzte.json");
-let d = null, veraltet = false, gespeichert = null;
+let W = null, d = null, veraltet = false, gespeichert = null;
 try { if (fm.fileExists(LETZTE)) gespeichert = JSON.parse(fm.readString(LETZTE)); } catch (e) {}
 if (gespeichert && gespeichert._geholt && Date.now() - gespeichert._geholt < 10 * 60000 && config.runsInWidget) d = gespeichert;
 else {
@@ -87,6 +87,7 @@ else {
     if (code) {
       const Wetter = new Function("fetch", "localStorage", "navigator", "window", "setTimeout", "clearTimeout", "AbortController", code + "\nreturn Wetter;")
         (fetch, localStorage, navigator, window, setTimeout, clearTimeout, AbortController);
+      W = Wetter;
       d = await Promise.race([Wetter.laden(null, { schnell: false, widget: true, frist: FRIST }), warteBis(FRIST + 3000)]);   // im Widget auf den echten Standort warten
       // Wien: genaue Vorhersage bis zur Frist abwarten, sonst bleibt die fuer 1010 Wien (oder die zuletzt geladene genaue)
       if (d && d.genau) { const g = await Promise.race([d.genau, warteBis(FRIST + 1000)]); if (g) d = g; else d.ersatz = d.ersatz || "wien"; }
@@ -94,7 +95,7 @@ else {
       if (d) { d._geholt = Date.now(); fm.writeString(LETZTE, JSON.stringify(d)); }
     }
   } catch (e) { console.log("Laden fehlgeschlagen: " + e); }
-  if (!d && gespeichert) { d = gespeichert; veraltet = true; }
+  if (!d && gespeichert) { d = gespeichert; veraltet = true; try { W?.nachziehen(d); } catch (e) {} }   // ohne Netz: vergangene Stunden weg, Temperatur und Satz passen zur Uhrzeit
 }
 sichern();
 
@@ -110,11 +111,16 @@ const SF = K ? {
   boldSystemFont: s => kf("DINCondensed-Bold", s * 1.2, Font.boldSystemFont(s)),
   mediumSystemFont: s => kf("DINCondensed-Bold", s * 1.18, Font.boldSystemFont(s)),
   systemFont: s => kf("AvenirNextCondensed-DemiBold", s * .98, Font.mediumSystemFont(s)),
+} : B ? {
+  ...Object.fromEntries(["mediumRoundedSystemFont", "semiboldRoundedSystemFont", "boldRoundedSystemFont"].map(n => [n, s => Font.boldSystemFont(s)])), lightRoundedSystemFont: s => Font.heavySystemFont(s),
+  semiboldSystemFont: s => Font.semiboldSystemFont(s), boldSystemFont: s => Font.boldSystemFont(s), mediumSystemFont: s => Font.mediumSystemFont(s), systemFont: s => Font.mediumSystemFont(s),
 } : Font;
 
 /* ---------- Farben und Symbole ---------- */
 const farbe = (hex, a = 1) => new Color(hex, a);
-const WEISS = farbe(K ? "#f3e6c8" : "#ffffff"), SOFT = farbe(K ? "#f3e6c8" : "#ffffff", K ? .8 : .72), LINIE = farbe("#ffffff", .18), BLAU = farbe("#8fd6ff");
+const TINTE = B ? "#141311" : K ? "#f3e6c8" : "#ffffff";                 // Bauhaus: dunkle Schrift auf Papier
+const WEISS = farbe(TINTE), SOFT = farbe(TINTE, B ? .72 : K ? .9 : .72), BLAU = farbe(B ? "#24505e" : K ? "#b5d6ff" : "#8fd6ff");
+const WARN = farbe(B ? "#a8321c" : "#ffb340"), GELB = farbe(B ? "#a86a00" : "#ffd866"), ORANGE = farbe(B ? "#b9532f" : "#ffb070");
 const TFARBE = [[-10, [90, 130, 255]], [0, [80, 190, 255]], [8, [70, 215, 190]], [15, [120, 220, 110]], [21, [250, 215, 70]], [27, [255, 160, 60]], [34, [255, 90, 80]]];
 function tempFarbe(t) {
   let c = TFARBE[TFARBE.length - 1][1];
@@ -137,7 +143,7 @@ function symbol(stack, name, nacht, groesse) {
   sf.applyFont(Font.systemFont(groesse));
   const img = stack.addImage(sf.image);
   img.imageSize = new Size(groesse * 1.2, groesse * 1.2);
-  img.tintColor = farbe(n ? s[3] : s[1]);
+  img.tintColor = B ? farbe({ klar: "#c07a14", heiter: "#c07a14", gewitter: "#6f6a86" }[name] || (/regen|schnee/.test(name) ? "#2f5f6e" : "#7b725f")) : farbe(n ? s[3] : s[1]);
   return img;
 }
 // Himmel je Wetter wie in der App: Klassisch (Verlauf) und Modern (Verlauf mit Farbwolken)
@@ -159,9 +165,10 @@ const PLAKAT = { sonnig: ["#1d3fd1", "#ffc400", "#ff4a2a", "#ffc400", "voll"], h
   nebel: ["#4a4f57", "#9aa0a8", "#c5c9cf", "#d9dce0", "baender"], frost: ["#0e4a7a", "#bfeeff", "#ffffff", "#bfeeff", "punkte"],
   "nacht-klar": ["#0b1030", "#f4efe0", "#3a4bd6", "#f4efe0", "voll"], "nacht-trueb": ["#15181f", "#5d6472", "#2b313c", "#c9ccd2", "baender"],
   "nacht-regen": ["#08162e", "#2f6fd0", "#5fa8ff", "#8fd0ff", "streifen"], "nacht-schnee": ["#141f38", "#e9eef7", "#ffffff", "#e9eef7", "punkte"] };
-// Dark: fast schwarz, unten ein Hauch Wetterfarbe
-const DARK = { sonnig: "#16140f", heiter: "#16140f", hitze: "#19100d", regen: "#0d1319", "nacht-regen": "#0d1319", gewitter: "#120f18", sturm: "#0d1414",
-  schnee: "#10141a", "nacht-schnee": "#10141a", frost: "#10141a", "nacht-klar": "#0c0d16" };
+// Bauhaus wie in der App: Papier, grosse Form, zweite Form, dunkle Form
+const BAUHAUS = { sonnig: ["#ddd2b6", "#d8962f", "#b9532f"], heiter: ["#ddd2b6", "#d0913a", "#c47a4c"], hitze: ["#ddd2b6", "#c9642c", "#9e3a22"], bewoelkt: ["#ddd2b6", "#c2a878", "#8c6f58"],
+  regen: ["#ddd2b6", "#c49a57", "#2f5f6e"], gewitter: ["#ddd2b6", "#d0913a", "#7c2e26"], sturm: ["#ddd2b6", "#8f9a78", "#2f5f6e"], schnee: ["#e4ddca", "#a7b8b8", "#2f5f6e"], frost: ["#e4ddca", "#a7b8b8", "#2f5f6e"],
+  nebel: ["#ddd2b6", "#c8bb9e", "#9d917b"], "nacht-klar": ["#ddd2b6", "#d0913a", "#2b3646"], "nacht-trueb": ["#ddd2b6", "#a39478", "#3c3a38"], "nacht-regen": ["#ddd2b6", "#a68a5c", "#2b4a56"], "nacht-schnee": ["#ddd2b6", "#9fb0b2", "#2b4a56"] };
 const hex2 = n => Math.round(n).toString(16).padStart(2, "0");
 const mischHex = (a, b, k) => "#" + [1, 3, 5].map(i => hex2(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k)).join("");
 function plakatBild(sky, bw, bh) {
@@ -171,6 +178,16 @@ function plakatBild(sky, bw, bh) {
   const d0 = Math.max(bw, bh) * .78; dc.setFillColor(new Color(f1, .38)); dc.fillEllipse(new Rect(bw - d0 * .62, -d0 * .28, d0, d0));      // Kreis oben rechts
   // den Musterblock der App laesst das Widget weg: dahinter steht ueberall Schrift
   dc.setFillColor(new Color("#08090c", .5)); dc.fillRect(new Rect(0, 0, bw, bh));                                                  // etwas abdunkeln, damit die Schrift lesbar bleibt
+  return dc.getImage();
+}
+// Formen im Kopf hinter der Schrift, deshalb mit Papier gemischt: dunkle Schrift bleibt ueberall lesbar
+function bauhausBild(sky, bw, bh) {
+  const [papier, c1, c2] = BAUHAUS[sky] || BAUHAUS.bewoelkt, dc = new DrawContext(); dc.size = new Size(bw, bh); dc.opaque = true; dc.respectScreenScale = true;
+  const misch = (c, k) => farbe(mischHex(papier, c, k)), e = FAMILIE === "large" ? bw * .3 : bh * .62;
+  dc.setFillColor(farbe(papier)); dc.fillRect(new Rect(0, 0, bw, bh));
+  kreis(dc, 0, e * .7, e * .95, misch(c1, .5));                                                    // Halbkreis links
+  const viertel = (x, y, r, w0, f) => { const p = new Path(); p.move(new Point(x, y)); for (let i = 0; i <= 24; i++) { const w = w0 + i * Math.PI / 48; p.addLine(new Point(x + Math.cos(w) * r, y + Math.sin(w) * r)); } p.closeSubpath(); dc.addPath(p); dc.setFillColor(f); dc.fillPath(); };
+  viertel(bw * .52, 0, e, 0, misch(c2, .34)); viertel(bw, e, e * .8, Math.PI, misch(c1, .7));      // Viertelkreise rechts
   return dc.getImage();
 }
 // Kosmos wie in der App: Himmel als Raumfahrt-Plakat mit Strahlenkranz, Planet mit Gradnetz, rotem Stern und Sputnik auf seiner Bahn
@@ -216,8 +233,8 @@ function kosmosKopf(dc, sky, bw) {
   const CREME = farbe("#efe2c4"), SCHW = farbe("#1a1d2e"), x0 = 16;
   const hell = ["sonnig", "heiter", "hitze", "gewitter"].includes(sky);
   // Ort und Stand auf der Messingplakette
-  const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
-  const stand = d.ersatz ? (d.ersatz === "alt" ? `GEOSPHERE ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "DATEN 1010 WIEN" : "OPEN-METEO") : alter < 1 ? "GERADE AKTUALISIERT" : alter < 60 ? `VOR ${alter} MIN` : `STAND ${d.stand.slice(11, 16)}`;
+  // Uhrzeit statt "vor x min": das Widget ist ein festes Bild und bleibt so bis zur naechsten Aktualisierung stehen
+  const stand = d.ersatz ? (d.ersatz === "alt" ? `GEOSPHERE ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "DATEN 1010 WIEN" : "OPEN-METEO") : `STAND ${d.stand.slice(11, 16)}`;
   // Platz fuer zwei Ziffern reserviert; eine einstellige Zahl steht in der Mitte davon
   const tt = grad(jetztTemp()); let tg = 84; let tw = Math.max(russoBreite(tt, tg, -1.5), russoBreite("88°", tg, -1.5));
   if (tw > bw * .56) { tg *= bw * .56 / tw; tw = bw * .56; }
@@ -342,7 +359,8 @@ async function hintergrund(w) {
   const [bw, bh] = FAMILIE === "small" ? [m.klein, m.klein] : FAMILIE === "medium" ? [m.breit, m.klein] : [m.breit, m.hoch];
   if (LOOK === "modern") { w.backgroundImage = plakatBild(sky, bw, bh); return; }
   if (K) { w.backgroundImage = kosmosBild(sky, bw, bh); return; }
-  const [a, b] = LOOK === "dark" ? ["#0a0b0d", DARK[sky] || "#111316"] : KLASSISCH[sky] || KLASSISCH.bewoelkt;
+  if (B) { w.backgroundImage = bauhausBild(sky, bw, bh); return; }
+  const [a, b] = KLASSISCH[sky] || KLASSISCH.bewoelkt;
   const g = new LinearGradient(); g.colors = [farbe(a), farbe(b)]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(0, 1); w.backgroundGradient = g;
 }
 // Farbton eines Tages wie in der App: Regen blau, Sonne gelb, Wolken grau
@@ -389,7 +407,7 @@ function plakatTemp(t) {                   // Kosmos: roter Versatzschatten wie 
   return t;
 }
 function tempBox(stack, t) {
-  const b = stack.addStack(); b.size = new Size(52, 22); b.cornerRadius = K ? 2 : 7; b.backgroundColor = tempFarbe(t); b.centerAlignContent();
+  const b = stack.addStack(); b.size = new Size(52, 22); b.cornerRadius = K ? 2 : B ? 0 : 7; b.backgroundColor = tempFarbe(t); b.centerAlignContent();
   b.addSpacer(); const tt = text(b, grad(t), K ? kf("Futura-CondensedExtraBold", 17, Font.boldSystemFont(16)) : SF.semiboldRoundedSystemFont(17), farbe("#10202a")); if (K) tt.shadowColor = new Color("#000000", 0); b.addSpacer();
 }
 
@@ -401,7 +419,7 @@ function inhaltBreite() {
   const widget = b >= 440 ? 372 : b >= 428 ? 364 : b >= 414 ? 360 : b >= 402 ? 344 : b >= 390 ? 338 : 329;
   return widget - 32;
 }
-const BOEFARBE = b => b >= 80 ? "#ff5e57" : b >= 60 ? "#ff9f43" : b >= 40 ? "#ffd24d" : null;
+const BOEFARBE = b => B ? (b >= 80 ? "#9e1f16" : b >= 60 ? "#b9532f" : b >= 40 ? "#8f5a00" : null) : b >= 80 ? "#ff5e57" : b >= 60 ? "#ff9f43" : b >= 40 ? "#ffd24d" : null;
 function kreis(dc, x, y, r, c) { const p = new Path(); p.addEllipse(new Rect(x - r, y - r, 2 * r, 2 * r)); dc.addPath(p); dc.setFillColor(c); dc.fillPath(); }
 function linie(dc, x1, y1, x2, y2, c, bw) { const p = new Path(); p.move(new Point(x1, y1)); p.addLine(new Point(x2, y2)); dc.addPath(p); dc.setStrokeColor(c); dc.setLineWidth(bw); dc.strokePath(); }
 function wolke(dc, x, y, s, c) {      // Wolke mit Mittelpunkt x, y und Breite etwa 2 s
@@ -409,7 +427,7 @@ function wolke(dc, x, y, s, c) {      // Wolke mit Mittelpunkt x, y und Breite e
   const p = new Path(); p.addRoundedRect(new Rect(x - .9 * s, y + .05 * s, 1.83 * s, .48 * s), .24 * s, .24 * s); dc.addPath(p); dc.setFillColor(c); dc.fillPath();
 }
 function sonne(dc, x, y, r) {
-  const c = farbe("#ffc933");
+  const c = farbe(B ? "#d0913a" : "#ffc933");
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; linie(dc, x + Math.cos(a) * (r + 2), y + Math.sin(a) * (r + 2), x + Math.cos(a) * (r + 4.2), y + Math.sin(a) * (r + 4.2), c, 1.5); }
   kreis(dc, x, y, r, c);
 }
@@ -417,10 +435,10 @@ function mond(dc, x, y, r) {
   const p = new Path(); p.move(new Point(x + .2 * r, y - r));
   p.addCurve(new Point(x + .2 * r, y + r), new Point(x - 1.25 * r, y - r), new Point(x - 1.25 * r, y + r));
   p.addCurve(new Point(x + .2 * r, y - r), new Point(x - .45 * r, y + .7 * r), new Point(x - .45 * r, y - .7 * r));
-  dc.addPath(p); dc.setFillColor(farbe("#ffe38a")); dc.fillPath();
+  dc.addPath(p); dc.setFillColor(farbe(B ? "#c07a14" : "#ffe38a")); dc.fillPath();
 }
 function flocke(dc, x, y, r) {                // Schneeflocke mit sechs Armen
-  [90, 30, 150].forEach(g => { const a = g * Math.PI / 180, dx = Math.cos(a) * r, dy = Math.sin(a) * r; linie(dc, x - dx, y - dy, x + dx, y + dy, WEISS, 1.3); });
+  [90, 30, 150].forEach(g => { const a = g * Math.PI / 180, dx = Math.cos(a) * r, dy = Math.sin(a) * r; linie(dc, x - dx, y - dy, x + dx, y + dy, B ? BLAU : WEISS, 1.3); });
 }
 // Symbol einmal in eigenes Bild zeichnen, dann beliebig gross einsetzen
 const SYMBILD = {};
@@ -430,7 +448,7 @@ function symbolBild(sym, nacht) {
   return SYMBILD[key];
 }
 function zeichneSymbol(dc, sym, nacht, x, y) {      // Symbol etwa 26 Punkte breit, Mitte x, y
-  const W1 = farbe("#f3f6fb"), W2 = farbe("#c6d0dc");
+  const W1 = farbe(B ? "#a39a86" : "#f3f6fb"), W2 = farbe(B ? "#7b725f" : "#c6d0dc");
   const himmel = (dx, dy, r) => nacht ? mond(dc, x + dx, y + dy, r) : sonne(dc, x + dx, y + dy, r);
   const nass = sym.startsWith("regen") || sym === "schneeregen" || sym === "schnee" || sym === "gewitter" || sym === "nebel";
   if (sym === "klar") return himmel(0, 0, nacht ? 7.5 : 5.5);
@@ -441,7 +459,7 @@ function zeichneSymbol(dc, sym, nacht, x, y) {      // Symbol etwa 26 Punkte bre
   wolke(dc, x - 1, y + 1 + dy, 8, sym === "gewitter" ? farbe("#a99fd6") : W1);
   if (sym.startsWith("regen") || sym === "schneeregen") {
     const n = sym === "regen_leicht" ? 1 : sym === "regen_stark" ? 3 : 2, xs = [[0], [-3, 3], [-5, 0, 5]][n - 1];
-    xs.forEach(o => linie(dc, x + o + 1, y + 6.5, x + o - .5, y + 10.5, farbe("#49b6ff"), 1.8));
+    xs.forEach(o => linie(dc, x + o + 1, y + 6.5, x + o - .5, y + 10.5, farbe(B ? "#2f5f6e" : "#49b6ff"), 1.8));
     if (sym === "schneeregen") flocke(dc, x + 5, y + 9.5, 2.6);
   }
   if (sym === "schnee") { flocke(dc, x - 4, y + 9.5, 2.8); flocke(dc, x + 4, y + 9.5, 2.8); }
@@ -464,14 +482,13 @@ function verlauf(alle, W, H) {
   const yZeit = 1, ySym = 34, yTxt = 44, yT0 = 63, yT1 = 72, yBoe = H - 15;
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
   // Glasflaeche mit gleichmaessigem Rand (ohne hellere Kante oben, die wirkte wie eine Linie)
-  dc.setFillColor(K ? farbe("#0a0e20", .5) : farbe("#ffffff", .08)); dc.fillRect(new Rect(0, 0, W, H));
-  const rand = new Path(); rand.addRoundedRect(new Rect(.5, .5, W - 1, H - 1), K ? 4 : 14, K ? 4 : 14); dc.addPath(rand); dc.setStrokeColor(K ? farbe("#efe2c4", .55) : farbe("#ffffff", .16)); dc.setLineWidth(K ? 1.4 : 1); dc.strokePath();
-  if (K) [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]].forEach(([nx, ny]) => kreis(dc, nx, ny, 1.8, farbe("#efe2c4", .7)));   // Nieten
+  dc.setFillColor(K ? farbe("#0a0e20", .6) : B ? farbe("#f4eee0", .8) : farbe("#ffffff", .08)); dc.fillRect(new Rect(0, 0, W, H));
+  const rand = new Path(); rand.addRoundedRect(new Rect(.5, .5, W - 1, H - 1), K ? 4 : B ? 0 : 14, K ? 4 : B ? 0 : 14); dc.addPath(rand); dc.setStrokeColor(K ? farbe("#efe2c4", .55) : B ? farbe(TINTE, .5) : farbe("#ffffff", .16)); dc.setLineWidth(K ? 1.4 : 1); dc.strokePath();
   // Beschriftete Spalten: jetzt und dann alle 3 Stunden
   const zeig = []; for (let k = 0; k < n; k++) zeig.push(k * SP);
   st = st.slice(0, (n - 1) * SP + 1);
   // Regen ganz dezent unter der Kurve
-  st.forEach((s, i) => { if (s.regen < .05) return; const h = Math.max(1.5, Math.min(1, s.regen / 3) * 9); dc.setFillColor(farbe("#6cc4ff", .5)); dc.fillRect(new Rect(x(i) - schritt * .35, yT1 + 4 - h, schritt * .7, h)); });
+  st.forEach((s, i) => { if (s.regen < .05) return; const h = Math.max(1.5, Math.min(1, s.regen / 3) * 9); dc.setFillColor(farbe(B ? "#2f5f6e" : "#6cc4ff", .5)); dc.fillRect(new Rect(x(i) - schritt * .35, yT1 + 4 - h, schritt * .7, h)); });
   // Temperaturkurve, weich
   const t = st.map(s => s.temp), lo = Math.min(...t), hi = Math.max(...t), sp = Math.max(hi - lo, 3), mitte = (lo + hi) / 2;
   const y = v => (yT0 + yT1) / 2 - (v - mitte) / sp * (yT1 - yT0);
@@ -490,7 +507,7 @@ function verlauf(alle, W, H) {
     const k = 1.15; dc.drawImageInRect(symbolBild(s.symbol, s.nacht), new Rect(cx - 16 * k, ySym - 4 - 16 * k, 32 * k, 32 * k));
     dc.setFont(Font.semiboldRoundedSystemFont(16)); dc.setTextColor(WEISS); dc.drawTextInRect(grad(s.temp), new Rect(cx - 20, yTxt, 40, 19));
     kreis(dc, cx, P[i][1], 2.2, tempFarbe(s.temp));
-    const bf = BOEFARBE(s.boe), c = bf ? farbe(bf) : farbe("#ffffff", .62);
+    const bf = BOEFARBE(s.boe), c = bf ? farbe(bf) : K ? farbe(TINTE, .88) : B ? farbe(TINTE, .7) : farbe("#ffffff", .62);
     pfeil(dc, cx - 8, yBoe + 7, s.richtung || 0, c);
     dc.setFont(bf ? Font.boldSystemFont(12.5) : Font.mediumSystemFont(12.5)); dc.setTextColor(c); dc.setTextAlignedLeft();
     dc.drawTextInRect(String(s.boe), new Rect(cx - 1, yBoe - 1, 26, 15));
@@ -512,15 +529,15 @@ function ortZeile(stack, groesse) {
 }
 function standZeile(stack, groesse = 13.5) {
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
-  if (d.ersatz) info(stack, "exclamationmark.triangle.fill", d.ersatz === "alt" ? `GeoSphere ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "1010 Wien" : "Open-Meteo", farbe("#ffb340"));
-  else info(stack, "clock", alter < 1 ? "gerade" : alter < 60 ? `vor ${alter} min` : `Stand ${d.stand.slice(11, 16)}`, veraltet || alter > 45 ? farbe("#ffb340") : WEISS);
+  if (d.ersatz) info(stack, "exclamationmark.triangle.fill", d.ersatz === "alt" ? `GeoSphere ${d.geoStand.slice(11, 16)}` : d.ersatz === "wien" ? "1010 Wien" : "Open-Meteo", WARN);
+  else info(stack, "clock", `Stand ${d.stand.slice(11, 16)}`, veraltet || alter > 45 ? WARN : WEISS);
 }
 const jetztTemp = () => { const m = d.messung && Date.now() - new Date(d.messung.zeit).getTime() < 60 * 60000 ? d.messung : null; return m ? m.temp : d.jetzt.temp; };
 function grafik(stack) {
   const ab = Date.now() - 30 * 60000, st = (d.stunden || []).filter(x => new Date(x.zeit).getTime() >= ab).slice(0, 25);
   if (st.length <= 3) return false;
   const gh = 92;
-  const gs = stack.addStack(); gs.size = new Size(0, gh); gs.cornerRadius = K ? 4 : 14;    // volle Breite, das Bild fuellt den Rahmen
+  const gs = stack.addStack(); gs.size = new Size(0, gh); gs.cornerRadius = K ? 4 : B ? 0 : 14;    // volle Breite, das Bild fuellt den Rahmen
   gs.backgroundImage = verlauf(st, inhaltBreite() + 8, gh); gs.addSpacer();
   return true;
 }
@@ -543,8 +560,8 @@ function gross() {
   kopf.addSpacer();
   const rechts = kopf.addStack(); rechts.layoutVertically(); rechts.spacing = 3;
   rechts.addSpacer(2);
-  info(rechts, "sunrise.fill", h.sonnenaufgang, farbe("#ffd866"));
-  info(rechts, "sunset.fill", h.sonnenuntergang, farbe("#ffb070"));
+  info(rechts, "sunrise.fill", h.sonnenaufgang, GELB);
+  info(rechts, "sunset.fill", h.sonnenuntergang, ORANGE);
   standZeile(rechts);
   w.addSpacer(3);
   }
@@ -565,8 +582,8 @@ function gross() {
   d.woche.slice(0, K ? 2 : 3).forEach((t, i) => {
     if (i) w.addSpacer(4);
     const [ton, ta] = tagesTon(t), g = new LinearGradient();
-    g.colors = K ? [farbe(ton, Math.min(.5, ta * .8)), farbe("#0a0e20", .55)] : [farbe(ton, Math.min(.6, ta * .95)), farbe(ton, .06)]; g.locations = [0, 1]; g.startPoint = new Point(0, .5); g.endPoint = new Point(1, .5);
-    const z = w.addStack(); z.layoutHorizontally(); z.centerAlignContent(); z.size = new Size(0, 47); z.cornerRadius = K ? 3 : 14; z.backgroundGradient = g; if (K) { z.borderColor = farbe("#efe2c4", .5); z.borderWidth = 1.2; } z.setPadding(0, 10, 0, 8);
+    g.colors = K ? [farbe(ton, Math.min(.5, ta * .8)), farbe("#0a0e20", .55)] : B ? [farbe(mischHex("#f4eee0", ton, Math.min(.45, ta * .7))), farbe("#f4eee0")] : [farbe(ton, Math.min(.6, ta * .95)), farbe(ton, .06)]; g.locations = [0, 1]; g.startPoint = new Point(0, .5); g.endPoint = new Point(1, .5);
+    const z = w.addStack(); z.layoutHorizontally(); z.centerAlignContent(); z.size = new Size(0, 47); z.cornerRadius = K ? 3 : B ? 0 : 14; z.backgroundGradient = g; if (K) { z.borderColor = farbe("#efe2c4", .5); z.borderWidth = 1.2; } z.setPadding(0, 10, 0, 8);
     const a = z.addStack(); a.layoutVertically(); a.size = new Size(78, 0);
     text(a, TAGNAME[t.datum] || WTAG[new Date(t.datum + "T12:00").getDay()], SF.boldRoundedSystemFont(18), WEISS, { zeilen: 1, skala: .7 });
     text(a, `${t.datum.slice(8, 10)}.${t.datum.slice(5, 7)}.`, SF.mediumSystemFont(13), SOFT);
@@ -578,9 +595,9 @@ function gross() {
     tempBox(c, t.max); tempBox(c, t.min);
     z.addSpacer();
     const e = z.addStack(); e.layoutVertically(); e.spacing = 0;
-    info(e, "wind", `Böen ${t.boe} km/h`, t.boe >= 60 ? farbe("#ff9f43") : t.boe >= 40 ? farbe("#ffd24d") : SOFT);
+    info(e, "wind", `Böen ${t.boe} km/h`, BOEFARBE(t.boe) ? farbe(BOEFARBE(t.boe)) : SOFT);
     info(e, "drop.fill", t.regen >= .1 ? `${de(t.regen)} mm` : "trocken", t.regen >= .1 ? BLAU : SOFT);
-    info(e, "sun.max.fill", `${de(t.sonne_h)} h Sonne`, t.sonne_h >= 1 ? farbe("#ffd866") : SOFT);
+    info(e, "sun.max.fill", `${de(t.sonne_h)} h Sonne`, t.sonne_h >= 1 ? GELB : SOFT);
   });
 }
 
@@ -599,7 +616,7 @@ function mittel() {
   const ht = rechts.addStack(); ht.addSpacer(); text(ht, `H ${grad(h.max)}  T ${grad(h.min)}`, SF.semiboldRoundedSystemFont(13), WEISS, { zeilen: 1 });
   const zs = rechts.addStack(); zs.addSpacer();
   const alter = Math.round((Date.now() - new Date(d.stand).getTime()) / 60000);
-  text(zs, d.ersatz ? "Ersatzdaten" : alter < 1 ? "gerade" : alter < 60 ? `vor ${alter} min` : `Stand ${d.stand.slice(11, 16)}`, SF.mediumSystemFont(11.5), d.ersatz || veraltet || alter > 45 ? farbe("#ffb340") : SOFT, { zeilen: 1 });
+  text(zs, d.ersatz ? "Ersatzdaten" : `Stand ${d.stand.slice(11, 16)}`, SF.mediumSystemFont(11.5), d.ersatz || veraltet || alter > 45 ? WARN : SOFT, { zeilen: 1 });
   w.addSpacer(5);
   grafik(w);
 }
@@ -639,7 +656,7 @@ function sperrZeile() { text(w, `${grad(jetztTemp())} ${kurzText() || d.jetzt.te
 if (!d) {
   if (SPERR) text(w, "GigioWetter: keine Daten", SF.mediumSystemFont(12), WEISS, { zeilen: 2 });
   else {
-    w.backgroundColor = farbe("#16263a"); w.setPadding(14, 16, 14, 16);
+    w.backgroundColor = farbe(B ? "#ddd2b6" : "#16263a"); w.setPadding(14, 16, 14, 16);
     text(w, "GigioWetter", SF.boldRoundedSystemFont(18));
     w.addSpacer(6);
     text(w, "Keine Wetterdaten erreichbar. Das Widget versucht es in 15 Minuten wieder.", SF.systemFont(14), SOFT);

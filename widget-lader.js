@@ -2,7 +2,7 @@
 // Dieses Skript einmal in Scriptable einfuegen. Es holt die aktuelle Widget-Version von GitHub,
 // dadurch kommen Verbesserungen automatisch an. Neu geladen wird nur, wenn es eine neue Version gibt.
 // Ohne Netz wird die zuletzt geladene Version verwendet.
-// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch oder gigio.
+// Widget-Parameter (lange auf das Widget druecken, "Widget bearbeiten"): modern (Vorgabe), klassisch, bauhaus oder kosmos.
 const BASIS = "https://rmgsmart.github.io/wetter/";
 const fm = FileManager.local(), pfad = fm.joinPath(fm.documentsDirectory(), "gigiowetter-widget.js"), vpfad = fm.joinPath(fm.documentsDirectory(), "gigiowetter-widget-version.txt");
 let code = null, v = null;
