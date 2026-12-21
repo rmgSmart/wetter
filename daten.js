@@ -116,8 +116,8 @@ const Wetter = (() => {
     return null;
   }
 
-  // Vorab geladene GeoSphere-Vorhersage fuer 1010 Wien: eine GitHub Action legt sie alle 15 Minuten in den Zweig "daten".
-  // Fuer ganz Wien wird sie sofort gezeigt, die Vorhersage fuer den genauen Standort kommt im Hintergrund nach.
+  // Vorab geladene GeoSphere-Vorhersage fuer 1010 Wien: eine GitHub Action legt sie in den Zweig "daten" (geplant alle 15 Minuten, GitHub startet sie oft nur alle paar Stunden).
+  // Fuer ganz Wien wird sie gezeigt, wenn nichts Neueres da ist; die genaue Vorhersage laeuft gleichzeitig.
   const VORRAT = "https://raw.githubusercontent.com/rmgSmart/wetter/daten/wien.json";
   const WIEN = { s: 48.11, n: 48.33, w: 16.18, e: 16.58 };
   const inWien = (lat, lon) => lat > WIEN.s && lat < WIEN.n && lon > WIEN.w && lon < WIEN.e;
@@ -146,7 +146,12 @@ const Wetter = (() => {
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 });
     });
   }
-  async function ortsname(lat, lon) {
+  const ortLaeuft = {};                                 // Vorrat und genaue Vorhersage fragen gleichzeitig: nur eine Abfrage
+  function ortsname(lat, lon) {
+    const k = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+    return ortLaeuft[k] || (ortLaeuft[k] = ortsnameHolen(lat, lon).finally(() => { delete ortLaeuft[k]; }));
+  }
+  async function ortsnameHolen(lat, lon) {
     const key = `ort2:${lat.toFixed(3)},${lon.toFixed(3)}`;
     try { const c = localStorage.getItem(key); if (c) return c; } catch (e) {}
     try {
@@ -420,13 +425,15 @@ const Wetter = (() => {
   }
 
   /* ---------- Zusammenbauen ---------- */
-  function baue(stunden, omDaily, jetzt, ort, lat, lon, quellen, lauf, ncRoh, mess) {
-    const heute = tag(jetzt);
+  function baue(stunden, omDaily, jetzt, ort, lat, lon, quellen, lauf, ncRoh, mess, omHeute = []) {
+    const heute = tag(jetzt), hier = `${lat.toFixed(2)},${lon.toFixed(2)}`;
     // vergangene Stunden von heute merken, damit Minimum und Maximum fuer den ganzen Tag stimmen
     let verlauf = {};
-    try { const v = JSON.parse(localStorage.getItem("verlauf") || "{}"); if (v.datum === heute && v.ort === ort) verlauf = v.stunden; } catch (e) {}
+    try { const v = JSON.parse(localStorage.getItem("verlauf") || "{}"); if (v.datum === heute && v.ort === hier) verlauf = v.stunden; } catch (e) {}
     stunden.filter(s => s.zeit.slice(0, 10) === heute).forEach(s => verlauf[s.zeit] = s);
-    try { localStorage.setItem("verlauf", JSON.stringify({ datum: heute, ort, stunden: verlauf })); } catch (e) {}
+    try { localStorage.setItem("verlauf", JSON.stringify({ datum: heute, ort: hier, stunden: verlauf })); } catch (e) {}
+    // Stunden vor dem ersten Laden fehlen in der GeoSphere-Vorhersage: mit Open-Meteo auffuellen, damit Sonne und Regen fuer den ganzen Tag stimmen
+    omHeute.forEach(s => { if (s.zeit.slice(0, 10) === heute && !verlauf[s.zeit]) verlauf[s.zeit] = s; });
     const heuteAlle = Object.keys(verlauf).sort().map(k => verlauf[k]);
 
     const kommend = stunden.filter(s => new Date(s.zeit) > new Date(jetzt - 18e5));
@@ -491,27 +498,51 @@ const Wetter = (() => {
     };
   }
 
+  // Einen gespeicherten Stand auf die aktuelle Uhrzeit bringen: vergangene Stunden und Tage fallen weg, "Jetzt", Satz, Himmel und Summen
+  // werden aus den verbleibenden Stunden neu gebildet. Der Zeitpunkt des Stands (d.stand) bleibt, damit das Alter ehrlich angezeigt wird.
+  function nachziehen(d, jetzt = new Date()) {
+    if (!d || !d.stunden || !d.koordinaten) return d;
+    if (jetzt - new Date(d.erstellt || d.stand) < 18e5) return d;      // frisch genug, Radar und Messwert bleiben
+    const kommend = d.stunden.filter(s => new Date(s.zeit) > jetzt - 18e5), heute = tag(jetzt);
+    const woche = d.woche.filter(w => w.datum >= heute);
+    if (kommend.length === d.stunden.length || kommend.length < 3 || !woche.length || woche[0].datum !== heute) return d;
+    woche[0].tag = "Heute";
+    const [lat, lon] = d.koordinaten, [auf, unter] = sonne(jetzt, lat, lon), t0 = woche[0], aktuell = kommend[0], t24 = kommend.slice(0, 24);
+    const mitternacht = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() + 1);
+    let rest = kommend.filter(s => new Date(s.zeit) <= mitternacht); if (rest.length < 3) rest = kommend.slice(0, 6);
+    const fenster = regenfenster(kommend.slice(0, 48)), boe = Math.max(0, ...rest.map(s => s.boe)), h = new Date(rest[rest.length - 1].zeit).getHours();
+    if (d.messung && jetzt - new Date(d.messung.zeit) > 36e5) d.messung = null;
+    Object.assign(d, { stunden: kommend, woche, jetzt: aktuell, erstellt: iso(jetzt), nacht: !(auf <= jetzt && jetzt <= unter), charakter: charakter(rest, t0.max), nowcast: null });
+    Object.assign(d.heute, { min: t0.min, max: t0.max, sonne_h: t0.sonne_h, regen_rest: r1(rest.reduce((a, s) => a + s.regen, 0)), rest_bis: h === 0 ? "Mitternacht" : h + " Uhr",
+      regenfenster: fenster, boe_max: boe, sonnenaufgang: uhr(auf), sonnenuntergang: uhr(unter), arten_24h: arten(t24), satz: satz(jetzt, rest, fenster, t0.max, boe, t24, null) });
+    return d;
+  }
+
   /* ---------- Ablauf ---------- */
   const OM_STD = "&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,sunshine_duration,shortwave_radiation,cape,freezing_level_height";
   async function laden(wahl, opt = {}) {
     let pos = wahl ? { lat: wahl.lat, lon: wahl.lon } : null;
     if (!pos && opt.schnell !== false) { try { const g = JSON.parse(localStorage.getItem("pos")); if (g && g.lat != null) pos = { lat: g.lat, lon: g.lon }; } catch (e) {} }
     else if (!pos) { const s = await standort(); opt = { ...opt, st: s }; if (s.lat != null) pos = s; }
-    const v = pos && inWien(pos.lat, pos.lon) ? await vorratHolen().catch(() => null) : null;
-    if (!v) return ladenDirekt(wahl, opt);
-    // Standort gleich jetzt pruefen, die genaue Vorhersage wird dann fuer den aktuellen Standort geholt
-    const stP = wahl || opt.st ? Promise.resolve(opt.st || null) : standort();
-    const d = await ladenDirekt(wahl, { ...opt, roh: v, st: opt.st || pos });
-    d.stand = iso(new Date(v.t));
-    // Genaue Vorhersage im Hintergrund; niemand wartet darauf, also geduldig abfragen.
-    // null, wenn GeoSphere dafuer nicht erreichbar war (dann bleibt die fuer 1010 Wien), ausser man ist inzwischen woanders.
+    if (!pos || !inWien(pos.lat, pos.lon)) return ladenDirekt(wahl, opt);
+    // Vorrat und genaue Vorhersage gleichzeitig holen, was zuerst da ist, wird gezeigt.
+    // Auf die Standortabfrage hoechstens 1,5 Sekunden warten, sonst gilt der gespeicherte Standort (ladenDirekt prueft ihn dann nach).
     let woanders = false;
-    const genau = Promise.race([stP.then(s => {
-        const st = wahl ? null : s && s.lat != null ? s : pos;
-        if (st && km(st.lat, st.lon, pos.lat, pos.lon) > 1) woanders = true;
-        return ladenDirekt(wahl, { ...opt, geduldig: !opt.frist, ...(st ? { st } : {}) });
-      }), new Promise(r => setTimeout(r, 70000, null))])
-      .then(g => g && (!g.ersatz || woanders || (opt.frist && g.ersatz === "alt" && Date.now() - new Date(g.geoStand).getTime() < 3 * 36e5)) ? g : null).catch(() => null);
+    const stP = wahl || opt.st ? Promise.resolve(opt.st || null) : Promise.race([standort(), new Promise(r => setTimeout(r, 1500, null))]);
+    const direkt = stP.then(s => {
+      const st = wahl || !s ? null : s.lat != null ? s : pos;
+      if (st && km(st.lat, st.lon, pos.lat, pos.lon) > 1) woanders = true;
+      return ladenDirekt(wahl, { ...opt, geduldig: !opt.frist, ...(st ? { st } : {}) });
+    });
+    const brauchbar = g => g && (!g.ersatz || woanders || (opt.frist && g.ersatz === "alt" && Date.now() - new Date(g.geoStand).getTime() < 3 * 36e5));
+    const vorratP = vorratHolen().catch(() => null);
+    const erst = await Promise.race([vorratP.then(v => ({ v })), direkt.then(g => brauchbar(g) ? { g } : vorratP.then(v => v ? { v } : { g }), () => vorratP.then(v => ({ v })))]);
+    if (erst.g) return erst.g;
+    if (!erst.v) return Promise.race([direkt, new Promise(r => setTimeout(r, 12000)).then(() => ladenDirekt(wahl, opt))]);   // kein Vorrat: nach 12 s nicht mehr geduldig, sondern den letzten Stand nehmen
+    const v = erst.v, d = await ladenDirekt(wahl, { ...opt, roh: v, st: opt.st || pos });
+    d.stand = iso(new Date(v.t));
+    // Genaue Vorhersage im Hintergrund. null, wenn GeoSphere dafuer nicht erreichbar war (dann bleibt die fuer 1010 Wien), ausser man ist inzwischen woanders.
+    const genau = Promise.race([direkt, new Promise(r => setTimeout(r, 70000, null))]).then(g => brauchbar(g) ? g : null).catch(() => null);
     genau.then(g => { if (!g) d.vorlaeufig = false; });
     Object.defineProperty(d, "vorlaeufig", { value: true, writable: true, enumerable: false });
     Object.defineProperty(d, "genau", { value: genau, enumerable: false });
@@ -555,7 +586,9 @@ const Wetter = (() => {
     await Promise.race([Promise.all([ensP2, ncP]), new Promise(r => setTimeout(r, 1200))]);   // kurz warten, falls sie gleich da sind
     let omH = null;
     if (!nwp) omH = om?.hourly ? om : await hole(omStd, Math.min(15000, rest || 1e9), 0, rest ? 0 : 2).catch(() => null);
-    const ort = await ortP;
+    // Auf den Ortsnamen hoechstens 0,8 Sekunden warten, er wird sonst nachgereicht (das Widget zeichnet nur einmal und wartet)
+    let ort = opt.widget ? await ortP : await Promise.race([ortP, new Promise(r => setTimeout(r, 800, null))]);
+    const ortFehlt = !ort; if (ortFehlt) ort = "Aktueller Standort";
     const jetzt = new Date();
 
     function bauen(ensX, ncX, messX = null) {
@@ -570,7 +603,8 @@ const Wetter = (() => {
         const rest = stundenOM(om, lat, lon).filter(s => s.zeit > ende && s.zeit.slice(0, 10) === tagEnde).map(s => ({ ...s, quelle: "Open-Meteo" }));
         if (rest.length) { stunden = stunden.concat(rest); quellen = [...quellen, "Open-Meteo (CC BY 4.0)"]; }
       }
-      const d = baue(stunden, om?.daily || null, jetzt, ort, lat, lon, quellen, lauf, ncX, messX);
+      const omTag = om?.hourly ? om : omH;
+      const d = baue(stunden, om?.daily || null, jetzt, ort, lat, lon, quellen, lauf, ncX, messX, omTag ? stundenOM(omTag, lat, lon) : []);
       // Stundenwerte fuer die spaeteren Tage, nur fuer die Tagesdetails (die Tageszeilen kommen weiter aus den Tageswerten)
       const omQ = om?.hourly ? om : omH, letzterTag = stunden[stunden.length - 1].zeit.slice(0, 10);
       d.weitere = omQ ? stundenOM(omQ, lat, lon).filter(s => s.zeit.slice(0, 10) > letzterTag).map(s => ({ ...s, quelle: "Open-Meteo" })) : [];
@@ -597,8 +631,9 @@ const Wetter = (() => {
     });
     await Promise.race([extras, new Promise(r => setTimeout(r, 300))]);
     Object.defineProperty(d, "spaeter", { value: extras, enumerable: false });
+    if (ortFehlt) Object.defineProperty(d, "nameP", { value: ortP.then(n => { ort = n; d.ort = n; }), enumerable: false });
     if (standortNeu) Object.defineProperty(d, "standortNeu", { value: standortNeu, enumerable: false });
     return d;
   }
-  return { laden, suche, umWann, _test: { baue, stundenGeo, nowcast } };
+  return { laden, suche, umWann, nachziehen, _test: { baue, stundenGeo, nowcast } };
 })();

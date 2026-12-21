@@ -38,7 +38,7 @@ self.addEventListener("fetch", e => {
     }).catch(() => { fertig(); return fetch(e.request); }));
     return;
   }
-  e.respondWith(caches.open(C).then(async c => {                            // Rest (Symbol, Fell, Manifest): Speicher zuerst, im Hintergrund auffrischen
+  e.respondWith(caches.open(C).then(async c => {                            // Rest (Symbol, Schrift, Manifest): Speicher zuerst, im Hintergrund auffrischen
     const key = u.origin + u.pathname, alt = await c.match(key);
     const netz = fetch(e.request).then(r => merke(c, key, r));
     fertig(netz.catch(() => {}));

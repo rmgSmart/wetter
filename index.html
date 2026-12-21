@@ -757,11 +757,11 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612171559"></script>
-<script src="gigio.js?v=202612171559"></script>
+<script src="daten.js?v=202612212217"></script>
+<script src="gigio.js?v=202612212217"></script>
 <script>
-const VERSION = "202612171559";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.123";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612212217";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.124";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -949,7 +949,7 @@ function cardRegen(d) {
   });
   const trenn = nc.length ? `<line x1="${xm.toFixed(1)}" x2="${xm.toFixed(1)}" y1="-4" y2="${H}" stroke="var(--soft)" stroke-dasharray="2 3" opacity=".6"/>
       <text x="${(x0 + 2).toFixed(1)}" y="-8" class="klein">Radar</text><text x="${(xm + 4).toFixed(1)}" y="-8" class="klein">Modell</text>` : "";
-  const grid = [0, top / 2, top].map(v => `<line x1="${x0}" x2="${xr + 2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${W}" y="${y(v) + 3.5}" text-anchor="end">${de(v)}${v === top ? " mm/h" : ""}</text>`).join("");
+  const grid = [0, top / 2, top].map(v => `<line x1="${x0}" x2="${v === top ? W - 60 : xr + 2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${W}" y="${y(v) + 3.5}" text-anchor="end">${de(v)}${v === top ? " mm/h" : ""}</text>`).join("");
   return `<section class="card" data-karte="regen">${kopf(lead)}
     <svg class="chart" viewBox="0 -20 ${W} ${H + 38}" role="img" aria-label="Niederschlag in den nächsten 24 Stunden, zuerst Radar, dann Modell">${grid}${trenn}${bars}${ticks}</svg>
     <div class="legend klein"><span><i></i>Vorhersage</span><span><i class="maybe"></i>möglich</span></div></section>`;
@@ -989,7 +989,7 @@ function cardDetails(d) {
   t.push(tile("Taupunkt", grad(m && m.taupunkt != null ? m.taupunkt : j.taupunkt)));
   t.push(tile("Bewölkung", j.wolken, "%"));
   const druck = m && m.druck != null ? m.druck : j.druck != null ? j.druck : (d.stunden || []).find(s => s.druck != null)?.druck;   // Messung, Modell jetzt, sonst die naechste Stunde mit Wert
-  if (druck != null) t.push(tile("Luftdruck", Math.round(druck), "hPa" + (h.drucktrend ? ", " + h.drucktrend : "")));   // ohne Wert keine Kachel statt "?"
+  if (druck != null) t.push(tile("Luftdruck", Math.round(druck), "hPa" + (h.drucktrend ? ", " + (h.drucktrend === "gleichbleibend" ? "stabil" : h.drucktrend) : "")));   // ohne Wert keine Kachel statt "?"
   t.push(tile(`Niederschlag ${bis}`, de(h.regen_rest), "mm"));
   if (j.risiko_prozent != null) t.push(tile("Niederschlagsrisiko jetzt", `<span class="klein">${risikoWort(j.risiko_prozent)}</span>`));
   t.push(tile("Sonnenschein heute", de(h.sonne_h), h.sonne_h === 1 ? "Stunde" : "Stunden"));
@@ -1057,12 +1057,13 @@ function cardEntwurf() {
 }
 
 /* ---------- Aufbau ---------- */
-let DATA = null, DEMO = false, look = "", nachtOverride = null, openDay = null, regenView = null;
+let DATA = null, DEMO = false, look = "", nachtOverride = null, openDay = null;
 // Mehrere Aufrufe kurz hintereinander werden zu einem Aufbau im naechsten Bild zusammengefasst
 let renderPlan = 0;
 function render() { if (!renderPlan) renderPlan = requestAnimationFrame(() => { renderPlan = 0; if (DATA) renderJetzt(); }); }
 function renderJetzt() {
   if (renderPlan) { cancelAnimationFrame(renderPlan); renderPlan = 0; }
+  if (!DEMO) Wetter.nachziehen(DATA);                  // aelterer Stand: vergangene Stunden weglassen, "Jetzt" ist wirklich jetzt
   const d = DATA, ch = look || d.charakter, nacht = nachtOverride === null ? d.nacht : nachtOverride;
   document.documentElement.dataset.sky = skyFor(ch, nacht);
   setFx(nacht && FX[ch] === "sun" ? "stars" : FX[ch] || "clouds");
@@ -1092,9 +1093,9 @@ function renderJetzt() {
   $("cond").innerHTML = `${icon(d.jetzt.symbol, d.nacht)}${d.jetzt.text}`;
   $("range").innerHTML = `H: ${grad(mess ? Math.max(d.heute.max, mess.temp) : d.heute.max)} &nbsp;T: ${grad(mess ? Math.min(d.heute.min, mess.temp) : d.heute.min)} <span>&nbsp;· gefühlt ${grad(d.jetzt.gefuehlt)}</span>`;
   { const cs = getComputedStyle(document.documentElement); $("themecolor").content = cs.getPropertyValue("--sky-a").trim(); fxHell = cs.colorScheme === "light"; }
-  const m = mond(new Date(d.stand));
+  const m = mond(new Date(d.erstellt || d.stand));
   const mi = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-  const a = mi(d.heute.sonnenaufgang), u = mi(d.heute.sonnenuntergang), n = mi(d.stand.slice(11, 16)), dauer = u - a;
+  const a = mi(d.heute.sonnenaufgang), u = mi(d.heute.sonnenuntergang), n = mi((d.erstellt || d.stand).slice(11, 16)), dauer = u - a;
   const t = (n - a) / dauer, oben = t >= 0 && t <= 1;
   document.documentElement.dataset.zeit = Math.abs(n - a) <= 50 ? "morgen" : Math.abs(n - u) <= 50 ? "abend" : "";
   const bx = k => (1 - k) * (1 - k) * 34 + 2 * (1 - k) * k * 110 + k * k * 186, by = k => (1 - k) * (1 - k) * 26 + 2 * (1 - k) * k * -12 + k * k * 26;
@@ -1122,7 +1123,6 @@ function renderJetzt() {
   $("satz").textContent = d.heute.satz;
   const cards = { astro: () => astroHTML, stunden: cardStunden, regen: cardRegen, wind: cardWind, details: cardDetails, woche: cardWoche };
   $("cards").innerHTML = orderFor(ch).map(k => cards[k](d)).join("") + (DEMO ? cardEntwurf() : "");
-  regenAusgleichen();
   $("fuss").innerHTML = `Daten: ${d.quellen.join(", ")}${d.standortFrei || d.gewaehlt ? ", Ortsname © OpenStreetMap" : ""}.` + (d.modelllauf ? ` Modelllauf ${new Date(d.modelllauf).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr.` : "");
   $("fuss").innerHTML += `<div class="version">GigioWetter Version ${NUMMER} vom ${VERSION.slice(6, 8)}.${VERSION.slice(4, 6)}.${VERSION.slice(0, 4)}, ${VERSION.slice(8, 10)}:${VERSION.slice(10, 12)} Uhr</div>`;
   const wl = nacht ? "nacht" : ["sonnig", "heiter", "hitze", "frost"].includes(ch) ? "sonne" : ch === "sturm" ? "wind" : "regen";
@@ -1139,6 +1139,7 @@ function renderJetzt() {
 let laedt = false, zuletzt = 0;
 const NADEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>`;
 function zeigeAlter() {
+  if (WECHSEL && wechselFehler) { $("loc").innerHTML = `<span class="name">${esc(WECHSEL)} · nicht erreichbar, tippen zum Ändern</span>`; return; }
   if (WECHSEL) { $("loc").innerHTML = `${NADEL}<span class="name">${esc(WECHSEL)}</span><span class="alter">· wird geladen …</span>`; return; }
   if (!DATA) return;
   const min = Math.max(0, Math.round((Date.now() - new Date(DATA.stand).getTime()) / 60000));
@@ -1150,12 +1151,12 @@ setInterval(zeigeAlter, 30000);
 const lese = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const schreibe = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let ORTWAHL = lese("ortwahl", null), ORTE = lese("orte", []);
-let ladeNr = 0, WECHSEL = null, wechselAlt = false, nochmalT = 0;
+let ladeNr = 0, WECHSEL = null, wechselAlt = false, wechselFehler = false, nochmalT = 0;
 const ortKey = o => o ? `letzte:${o.lat.toFixed(3)},${o.lon.toFixed(3)}` : "letzte:gps";
-function fertigGeladen() { WECHSEL = null; document.documentElement.classList.remove("wechsel"); }
+function fertigGeladen() { WECHSEL = null; wechselFehler = false; document.documentElement.classList.remove("wechsel"); }
 async function load(neuStart = false) {
   if (laedt && !neuStart) return;
-  laedt = true; const nr = ++ladeNr, wahl = ORTWAHL; zeigeAlter();
+  laedt = true; wechselFehler = false; const nr = ++ladeNr, wahl = ORTWAHL; zeigeAlter();
   let neu = null;
   try { neu = await Promise.race([Wetter.laden(wahl), new Promise((_, nein) => setTimeout(() => nein(new Error("zeit")), 40000))]); } catch (e) {}
   if (nr !== ladeNr) return;                           // inzwischen wurde ein anderer Ort gewaehlt
@@ -1163,13 +1164,15 @@ async function load(neuStart = false) {
   const merke = () => { schreibe("letzte", DATA); schreibe(ortKey(wahl), DATA); };
   const nachher = x => {
     x.spaeter?.then(() => { if (DATA === x) { merke(); render(); } });      // Messwerte nachreichen
+    x.nameP?.then(() => { if (DATA === x) { merke(); render(); } });        // Ortsname kam spaeter
     x.standortNeu?.then(weg => { if (weg && DATA === x && !ORTWAHL) load(true); });   // deutlich anderswo: mit neuem Standort laden
     clearTimeout(nochmalT); if (x.ersatz) nochmalT = setTimeout(() => { if (DATA === x && !document.hidden) load(); }, 60000);   // GeoSphere bald noch einmal versuchen
   };
   // Beim Aktualisieren nicht kurz auf die Vorab-Vorhersage fuer Wien springen, wenn schon eine genaue fuer hier zu sehen ist:
   // die bleibt stehen ("wird aktualisiert"), bis die neue genaue da ist. Sonst wuerden Werte und Himmel hin und her springen.
-  if (neu && neu.genau && DATA && !DATA.vorlaeufig && !WECHSEL && Date.now() - new Date(DATA.stand) < 60 * 60000) {
-    render();
+  // Auch ein aelterer Stand bleibt stehen, solange der Vorrat nicht neuer ist als er.
+  if (neu && neu.genau && DATA && (!WECHSEL || wechselAlt) && ((!DATA.vorlaeufig && Date.now() - new Date(DATA.stand) < 60 * 60000) || new Date(DATA.stand) >= new Date(neu.stand))) {
+    fertigGeladen(); render();
     return neu.genau.then(g => {                        // load() endet erst damit: der Kreis beim Herunterziehen dreht bis hierher
       if (nr !== ladeNr) return;
       laedt = false;
@@ -1187,7 +1190,7 @@ async function load(neuStart = false) {
     });
   } else if (WECHSEL && DATA && wechselAlt) { fertigGeladen();        // zwischengespeicherter Stand des Orts bleibt stehen
   } else if (WECHSEL) {                                // neuer Ort nicht erreichbar: ehrlich sagen, alten Stand nicht als neuen ausgeben
-    $("loc").innerHTML = `<span class="name">${esc(WECHSEL)} · nicht erreichbar, tippen zum Ändern</span>`; return;
+    wechselFehler = true; zeigeAlter(); return;          // frisch() versucht es jede Minute und bei neuem Netz wieder
   } else if (!DATA) DATA = lese("letzte", null);
   if (!DATA) { $("splash").classList.add("fehler"); $("splashText").textContent = "Keine Wetterdaten erreichbar."; return; }
   render();
@@ -1240,6 +1243,7 @@ function blattZu() {
 }
 $("loc").onclick = () => { WEG = null; orteZeichnen(); $("ortSuche").value = ""; $("ortTreffer").innerHTML = ""; blattAuf(); };
 $("orteZu").onclick = () => blattZu();
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("orte").hidden) blattZu(); });
 $("orte").onclick = e => {
   if (e.target === $("orte")) return $("orteZu").onclick();
   const b = e.target.closest("button"); if (!b) return;
@@ -1257,7 +1261,7 @@ $("orte").onclick = e => {
     if (w.aktiv) return waehle(w.o);
     return orteZeichnen();
   }
-  const merken = o => { if (!ORTE.some(x => gleich(x, o))) { ORTE.push(o); ORTE = ORTE.slice(-6); schreibe("orte", ORTE); } };
+  const merken = o => { if (!ORTE.some(x => gleich(x, o))) { ORTE.push(o); schreibe("orte", ORTE); } };
   if (b.dataset.m != null) { merken(TREFFER[+b.dataset.m]); return waehle(TREFFER[+b.dataset.m]); }
   if (b.dataset.t != null) return waehle(TREFFER[+b.dataset.t]);
 };
@@ -1303,6 +1307,7 @@ function frame(t) {
   if (t && t - fxLetzt < 31) return;     // hoechstens etwa 30 Bilder pro Sekunde
   const k = (t && fxLetzt ? Math.min(3, (t - fxLetzt) / 16.7) : 1) * fxTempo; fxLetzt = t;      // Bewegung je Bild an die vergangene Zeit anpassen
   cx.clearRect(0, 0, W, H);
+  if (fxBau && ["sun", "clouds", "fog", "wind"].includes(fx)) { cancelAnimationFrame(raf); return; }   // Bauhaus zeichnet hier nichts: Schleife anhalten, setzeThema startet sie wieder
   const light = fxHell;
   const ink = fxBau ? "23,22,21" : light ? "40,60,80" : "255,255,255";
   if (fx === "sun" && !fxBau) {
@@ -1354,13 +1359,14 @@ function frame(t) {
     p.x += p.v * k; if (p.x - p.r > W) p.x = -p.r;
   }
 }
-addEventListener("resize", () => { size(); const f = fx; fx = ""; setFx(f); });
+// Nur die Hoehe geaendert (Safari blendet beim Scrollen die Leiste aus): Teilchen behalten, sonst springen sie
+addEventListener("resize", () => { const b = W; size(); if (b === W) { if (still) frame(0); return; } const f = fx; fx = ""; setFx(f); });
 size();
 // Beim Start sofort den letzten Stand zeigen (der des gewaehlten Orts, wenn er juenger als 12 Stunden ist), ein einziger Aufbau.
 // Frische Daten kommen im Hintergrund.
 { const c = lese(ortKey(ORTWAHL), null), l = c && c.stand && Date.now() - new Date(c.stand).getTime() < 12 * 36e5 ? c : lese("letzte", null);
   if (l && l.stand) { DATA = l; laedt = true; try { renderJetzt(); } catch (e) {} laedt = false; } }
-// Tag aufklappen und Regenansicht wechseln: nur die betroffene Karte neu bauen, die Stundenstreifen bleiben, wo sie sind
+// Tag aufklappen: nur die betroffene Karte neu bauen, die Stundenstreifen bleiben, wo sie sind
 function ersetze(k, f) {
   const alt = document.querySelector(`[data-karte="${k}"]`), html = alt && DATA ? f(DATA) : "";
   if (!html) return render();
@@ -1398,40 +1404,17 @@ function tagUmschalten(knopf) {
   reihe.insertAdjacentHTML("beforeend", tagDetail(DATA, w));
   klappe(reihe.lastElementChild, true, () => Gigio.neu());
 }
-// Niederschlag 3 Std und 24 Std: Karte wechselt die Hoehe weich, der Inhalt blendet kurz ein
-// Die Regenkarte ist in beiden Ansichten (3 Std und 24 Std) gleich hoch, damit beim Umschalten nichts darunter springt:
-// die andere Ansicht wird unsichtbar in derselben Breite gebaut und gemessen, die Karte bekommt die groessere Hoehe als Mindesthoehe.
-function regenAusgleichen() {
-  const k = document.querySelector('[data-karte="regen"]'); if (!k || !DATA || !k.querySelector("[data-rv]")) return;
-  k.style.minHeight = "";
-  const merk = regenView, jetzt = k.querySelector('[data-rv][aria-pressed="true"]')?.dataset.rv;
-  regenView = jetzt === "3h" ? "24h" : "3h"; const html = cardRegen(DATA); regenView = merk;
-  const probe = document.createElement("div"); probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${k.offsetWidth}px`;
-  probe.innerHTML = html; k.parentNode.appendChild(probe);
-  const h = Math.max(k.offsetHeight, probe.firstElementChild ? probe.firstElementChild.offsetHeight : 0); probe.remove();
-  k.style.minHeight = h + "px";
-}
-function regenUmschalten(v) {
-  const alt = document.querySelector('[data-karte="regen"]'), h0 = alt ? alt.offsetHeight : 0;
-  regenView = v; const neu = ersetze("regen", cardRegen);
-  if (neu) regenAusgleichen();
-  if (!bewegt(neu)) return;
-  const h1 = neu.offsetHeight;
-  if (h0 && Math.abs(h1 - h0) > 1) { neu.style.overflow = "hidden"; neu.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 200, easing: SANFT }).onfinish = () => { neu.style.overflow = ""; Gigio.neu(); }; }
-  neu.querySelectorAll(".lead, .regenart, .chart, .note, .legend").forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }));
-}
 $("cards").addEventListener("click", e => {
   const tag = e.target.closest(".day[data-day]");
   if (tag) return tagUmschalten(tag);
-  const rv = e.target.closest("[data-rv]");
-  if (rv && rv.getAttribute("aria-pressed") !== "true") regenUmschalten(rv.dataset.rv);
 });
 load();
 // Automatisch neu laden, sobald die Daten aelter als 15 Minuten sind. iOS haelt Zeitgeber im Hintergrund an,
 // deshalb wird zusaetzlich beim Zurueckkehren in die App, beim Fokus und wenn das Netz wieder da ist geprueft.
 const FRISCH = 15 * 60 * 1000;
 function frisch() {
-  if (document.hidden || WECHSEL) return;
+  if (document.hidden) return;
+  if (WECHSEL) { if (wechselFehler) load(); return; }
   const stand = DATA && DATA.stand ? new Date(DATA.stand).getTime() : 0;
   if (Date.now() - stand > FRISCH) load();
 }
@@ -1483,7 +1466,7 @@ if ("ontouchstart" in window) {
   const zug = y => scrollY < 0 ? (federt = true, -scrollY) : federt || scrollY > 0 ? 0 : Math.max(0, (y - y0) * .5);
   addEventListener("touchstart", e => {
     federt = false;
-    if (scrollY <= 0 && e.touches.length === 1 && !ptrLaeuft) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
+    if (scrollY <= 0 && e.touches.length === 1 && !ptrLaeuft && $("orte").hidden) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } else y0 = null;
   }, { passive: true });
   addEventListener("touchmove", e => {
     if (y0 == null) return;
@@ -1505,7 +1488,7 @@ function setzeThema(t) {
   try { localStorage.setItem("thema", t); } catch (e) {}
   document.querySelectorAll("#thema button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.thema === t)));
   const cs = getComputedStyle(document.documentElement); $("themecolor").content = cs.getPropertyValue("--sky-a").trim(); fxHell = cs.colorScheme === "light";
-  fxBau = t === "bauhaus";
+  fxBau = t === "bauhaus"; cancelAnimationFrame(raf); frame(0);
   const kos = document.querySelector(".kos");                           // Sputnik kreist nur im Kosmos-Look und ohne reduzierte Bewegung
   if (kos && kos.pauseAnimations) t === "kosmos" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? kos.unpauseAnimations() : kos.pauseAnimations();
 }

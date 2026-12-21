@@ -192,13 +192,17 @@ const Gigio = (() => {
   let lastFed = 0; try { lastFed = +localStorage.getItem("gigio-fed") || 0; } catch (e) {}
   // Bilder erst laden, wenn Gigio eingeschaltet wird, dann alle vorab dekodieren (in Zwoelferpaketen),
   // damit beim Umschalten nichts aufblitzt. Ist Gigio aus, wird kein einziges Bild geladen.
-  const BILD = {}; let bilderP = null;
+  const BILD = {}; let bilderP = null, ersteP = null, alleDa = false;
   function bilderLaden() {
     if (bilderP) return bilderP;
-    const namen = Object.keys(SPR);
+    const zuerst = ["sitzen", "streng"], namen = [...zuerst, ...Object.keys(SPR).filter(n => !zuerst.includes(n))];
+    const hol = n => { const b = new Image(); b.src = `foto/${n}.webp`; return (b.decode ? b.decode().catch(() => {}) : Promise.resolve()).then(() => { BILD[n] = b; }); };
+    ersteP = Promise.all(zuerst.map(hol));                // damit sitzt Gigio schon da, der Rest kommt nach
     bilderP = (async () => {
+      await ersteP; namen.splice(0, zuerst.length);
       for (let i = 0; i < namen.length; i += 12)
-        await Promise.all(namen.slice(i, i + 12).map(n => { const b = new Image(); b.src = `foto/${n}.webp`; BILD[n] = b; return b.decode ? b.decode().catch(() => {}) : Promise.resolve(); }));
+        await Promise.all(namen.slice(i, i + 12).map(hol));
+      alleDa = true;
     })();
     return bilderP;
   }
@@ -245,7 +249,7 @@ const Gigio = (() => {
   // blend: 0 = harter Schnitt (Bildfolgen), sonst Dauer in ms. Das neue Bild steht sofort voll da,
   // das alte blendet darueber aus. So gibt es kein Durchscheinen und kein Flackern.
   function setPose(n, federn = true, blend = federn ? 220 : 0) {
-    if (cat.pose === n) return;
+    if (cat.pose === n || !BILD[n]) return;             // Bild noch nicht geladen: Pose behalten
     if (cat.pose && !still && blend) {
       squash.querySelectorAll(".ghost").forEach(g => g.remove());
       const alt = box.cloneNode(true); alt.classList.add("ghost"); alt.removeAttribute("tabindex"); alt.removeAttribute("role");
@@ -598,10 +602,11 @@ const Gigio = (() => {
     plats = platforms(); if (!plats.length) { setTimeout(() => { if (an) init(); }, 800); return; }   // Karten noch nicht da: gleich noch einmal
     const p = plats[0]; cat.plat = 0; cat.x = (p.x1 + p.x2) / 2 - 18; cat.y = p.y;
     const h = new Date().getHours();
-    if (h >= 6 && h < 9 && Math.random() < .6) start("fuatta"); else start(weather === "nacht" ? pick(["ruecken", "seite", "kante"]) : "sit");
+    if (!alleDa) { start("sit"); cat.dur = 1e9; bilderP.then(() => { if (an && cat.act === "sit") cat.dur = cat.t + .5; }); }   // sitzen bleiben, bis alle Bilder da sind
+    else if (h >= 6 && h < 9 && Math.random() < .6) start("fuatta"); else start(weather === "nacht" ? pick(["ruecken", "seite", "kante"]) : "sit");
     raf = requestAnimationFrame(t => { last = t; frame(t); });
   }
-  function anschalten() { if (an) return; an = true; bilderLaden().then(() => { if (!an) return; layer.hidden = false; platsNeu = true; init(); }); }
+  function anschalten() { if (an) return; an = true; bilderLaden(); ersteP.then(() => { if (!an) return; layer.hidden = false; platsNeu = true; init(); }); }
   function aus() {
     an = false; cancelAnimationFrame(raf); layer.hidden = true; cat.hop = null; cat.walk = null; cat.seq = null; cat.land = 0; cat.queue = [];
     if (cat.bubble) { cat.bubble.remove(); cat.bubble = null; } if (cat.bowl) { cat.bowl.el.remove(); cat.bowl = null; }
