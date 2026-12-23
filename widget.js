@@ -95,7 +95,7 @@ else {
       if (d) { d._geholt = Date.now(); fm.writeString(LETZTE, JSON.stringify(d)); }
     }
   } catch (e) { console.log("Laden fehlgeschlagen: " + e); }
-  if (!d && gespeichert) { d = gespeichert; veraltet = true; try { W?.nachziehen(d); } catch (e) {} }   // ohne Netz: vergangene Stunden weg, Temperatur und Satz passen zur Uhrzeit
+  if (!d && gespeichert && !W?.abgelaufen?.(gespeichert)) { d = gespeichert; veraltet = true; try { W?.nachziehen(d); } catch (e) {} }   // ohne Netz: vergangene Stunden weg, Temperatur und Satz passen zur Uhrzeit
 }
 sichern();
 

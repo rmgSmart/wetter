@@ -139,7 +139,7 @@ footer { text-align: center; }
 
 svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { fill: var(--soft); font-family: var(--body); font-size: 12px; font-variant-numeric: tabular-nums; }
-.chart text.klein { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.chart text.klein { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--soft); margin-top: 6px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; background: var(--wet); }
 .legend i.maybe { opacity: .32; }
@@ -198,7 +198,7 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 footer { font-size: 12px; color: var(--soft); padding: 0 4px; }
 footer a { color: inherit; }
-footer .version { margin-top: 8px; opacity: .7; }
+footer .version { margin-top: 8px; }
 
 .draft { border-style: dashed; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -267,11 +267,11 @@ html.cat-on .feedbtn { visibility: visible; }
 #splash.weg { opacity: 0; pointer-events: none; }
 #splash img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
 #splash h1 { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 18px 0 6px; }
-#splash p { font-size: 15px; color: rgba(255,255,255,.75); margin: 0; min-height: 22px; }
+#splash p { font-size: 15px; color: rgba(255,255,255,.75); margin: 0 auto; max-width: 30ch; min-height: 22px; text-wrap: balance; }
 #splash .ring { width: 26px; height: 26px; margin: 22px auto 0; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: ptrdreh .8s linear infinite; }
 #splash.fehler .ring { display: none; }
 #splash button { display: none; margin-top: 20px; font: inherit; font-size: 16px; font-weight: 600; color: #16263a; background: #fff; border: 0; border-radius: 14px; padding: 12px 22px; min-height: 44px; }
-#splash.fehler button { display: inline-block; }
+#splash.fehler button, #splash.langsam button { display: inline-block; }
 html.leer main { visibility: hidden; }
 html, body, button, a, input, label, .day, .seg { touch-action: manipulation; }
 /* Ortswechsel: alter Inhalt tritt zurueck, bis die Daten des neuen Orts da sind */
@@ -282,7 +282,7 @@ html.wechsel main > *:not(.hero), html.wechsel .hero > *:not(.loc) { opacity: .2
 .hero .loc:active { transform: scale(.96); opacity: .85; }
 .hero .loc svg { width: 14px; height: 14px; flex: none; }
 .hero .loc .alter { font-weight: 400; color: var(--soft); }
-html.veraltet .hero .loc .alter { color: #ffb340; font-weight: 600; }
+html.veraltet .hero .loc .alter { color: #ffc15c; font-weight: 600; }
 html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin: 0 auto; width: -webkit-fit-content; width: fit-content; }
 .hero .loc { white-space: nowrap; max-width: 100%; position: relative; }
 .hero .loc::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }   /* Trefferflaeche 44 px, sichtbar bleibt 36 px */
@@ -292,6 +292,8 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 .hero .loc svg { flex: none; }
 .mess { font-size: 12.5px; color: var(--soft); margin-top: 6px; text-wrap: balance; }
 .mess .ersatz { color: #ffb340; font-weight: 600; }
+.mess .ganz { white-space: nowrap; }
+.mess .schild { -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* Bauhaus und Kosmos: jede Zeile auf eigenem Schild, so breit wie ihr Text */
 #orte { position: fixed; inset: 0; z-index: 70; background: rgba(4,10,18,.55); display: flex; align-items: flex-end; justify-content: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #orte[hidden] { display: none; }
 #orte .blatt { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: #18273a; color: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); box-shadow: 0 -10px 40px rgba(0,0,0,.4); }
@@ -304,7 +306,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 #orte .zeile .x { width: 44px; text-align: center; font-size: 15px; color: rgba(255,255,255,.6); }
 #orte .zeile .merk { font-size: 14px; color: #9fdcff; padding: 8px 10px; white-space: nowrap; }
 #orte input { width: 100%; font: inherit; font-size: 17px; color: #fff; background: rgba(255,255,255,.1); border: .5px solid rgba(255,255,255,.2); border-radius: 13px; padding: 12px 14px; margin: 14px 0 6px; min-height: 48px; }
-#orte input::placeholder { color: rgba(255,255,255,.5); }
+#orte input::placeholder { color: rgba(255,255,255,.62); }
 #orte .info { font-size: 13.5px; color: rgba(255,255,255,.62); padding: 8px 2px; }
 #orte .info.weg { flex: 1; min-height: 34px; display: flex; align-items: center; }
 #orte .zu { width: 100%; margin-top: 12px; font: inherit; font-size: 16.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.14); border: 0; border-radius: 14px; min-height: 48px; }
@@ -343,8 +345,8 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 .hour .tz { position: relative; display: block; width: 100%; height: 62px; }
 .hour .t { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--display); font-size: 16.5px; font-weight: 600; line-height: 20px; z-index: 2; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .hour .r { min-height: 16px; }
-.hour .w { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--soft); opacity: .8; min-height: 16px; }
-.hour .w.stark { font-weight: 700; opacity: 1; }
+.hour .w { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--soft); min-height: 16px; }
+.hour .w.stark { font-weight: 700; }
 .hour .w svg { width: 10px; height: 10px; }
 .thema { flex-direction: column; align-items: stretch; gap: 10px; }
 .thema .seg { display: flex; }
@@ -414,7 +416,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
    Himmel satt und dunkel je nach Wetter, Karten als dunkles Glas, Apple Systemfarben (Dunkelmodus).
    Klassisch hat kein data-theme, daher :not([data-theme]). */
 :root:not([data-theme]) {
-  color-scheme: dark; --ink: #ffffff; --soft: rgba(235,240,245,.7);
+  color-scheme: dark; --ink: #ffffff; --soft: rgba(240,245,250,.86);
   --panel: rgba(6,14,28,.42); --line: rgba(255,255,255,.12); --glass-edge: rgba(255,255,255,.14); --lift: rgba(255,255,255,.11);
   --accent: #ffd60a; --wet: #64d2ff;
   --wolke: #eef2f7; --wolke2: #b9c4d1; --wolke3: #b4a8ec; --tropfen: #64d2ff; --flocke: #ffffff;
@@ -438,7 +440,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
    (Streifen bei Regen, Punkte bei Schnee, Schraegen bei Sturm, Baender bei Nebel). Zwischen den Karten nur die Flaeche.
    Schrift kraeftig und links, Karten kantig und schwarz, die Zusammenfassung als Farbblock. */
 :root[data-theme="modern"] {
-  color-scheme: dark; --ink: #ffffff; --soft: rgba(255,255,255,.72); --panel: rgba(14,14,16,.95); --line: rgba(255,255,255,.14);
+  color-scheme: dark; --ink: #ffffff; --soft: rgba(255,255,255,.84); --panel: rgba(14,14,16,.95); --line: rgba(255,255,255,.14);
   --glass-edge: transparent; --lift: rgba(255,255,255,.08); --wet: #8fd0ff;
   --poster: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --p0: #20242d; --p1: #c9ccd2; --p2: #e9e4d8; --p3: #e9e4d8; --accent: var(--p3); --sky-a: var(--p0); --sky-b: var(--p0);
@@ -518,7 +520,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
    bei Regen und Schnee gedecktes Petrol statt Rost. b3: Farbblock der Zusammenfassung, b3t seine Schrift. */
 :root[data-theme="bauhaus"] {
   color-scheme: light; --creme: #ddd2b6; --schwarz: #141311; --rot: #b9532f; --gelb: #d0913a; --blau: #2f5f6e;
-  --ink: var(--schwarz); --soft: rgba(20,19,17,.66); --panel: #f4eee0; --line: rgba(20,19,17,.14);
+  --ink: var(--schwarz); --soft: rgba(20,19,17,.78); --panel: #f4eee0; --line: rgba(20,19,17,.14);
   --accent: var(--rot); --wet: var(--blau); --glass-edge: transparent; --lift: rgba(20,19,17,.06);
   --sky-a: var(--creme); --sky-b: var(--creme);
   --wolke: #a39a86; --wolke2: #7b725f; --wolke3: #6f6a86; --tropfen: var(--blau); --flocke: var(--blau);
@@ -558,7 +560,9 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="bauhaus"] .hero .range span { color: var(--soft); }
 :root[data-theme="bauhaus"] .hero .loc { border-radius: 0; background: var(--panel); color: var(--schwarz); box-shadow: inset 0 0 0 2px var(--schwarz); -webkit-backdrop-filter: none; backdrop-filter: none;
   font-family: var(--poster); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-:root[data-theme="bauhaus"] .mess { color: var(--soft); }
+:root[data-theme="bauhaus"] .mess { line-height: 21px; margin-top: 5px; }
+:root[data-theme="bauhaus"] .mess .schild { background: var(--panel); padding: 4px 12px; }   /* Papier wie bei der Zeile darueber: auf den Formen sonst nicht lesbar */
+:root[data-theme="bauhaus"] .mess .ersatz, :root[data-theme="bauhaus"].veraltet .hero .loc .alter { color: #8a3a12; }
 /* Karten: Papier, kantig, oben ein schwarzer Balken, ohne Glas und Schatten */
 :root[data-theme="bauhaus"] .card { border-radius: 0; border: 0; border-top: 3px solid var(--schwarz); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-theme="bauhaus"] .card::before, :root[data-theme="bauhaus"] .dayrow::before { display: none; }
@@ -600,10 +604,10 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="bauhaus"] #orte .zeile{ border-top-color: var(--line); }
 :root[data-theme="bauhaus"] #orte .zeile button{ color: var(--ink); }
 :root[data-theme="bauhaus"] #orte .zeile .w small, :root[data-theme="bauhaus"] #orte .info, :root[data-theme="bauhaus"] #orte .zeile .x{ color: var(--soft); }
-:root[data-theme="bauhaus"] #orte .zeile .w.aktiv{ color: var(--rot); }
+:root[data-theme="bauhaus"] #orte .zeile .w.aktiv{ color: #a3441f; }
 :root[data-theme="bauhaus"] #orte .zeile .merk{ color: var(--blau); }
 :root[data-theme="bauhaus"] #orte input{ color: var(--ink); background: #fff; border: 2px solid var(--schwarz); border-radius: 0; }
-:root[data-theme="bauhaus"] #orte input::placeholder{ color: rgba(23,22,21,.45); }
+:root[data-theme="bauhaus"] #orte input::placeholder{ color: rgba(23,22,21,.66); }
 :root[data-theme="bauhaus"] #orte .zu{ background: var(--schwarz); color: var(--creme); font-weight: 800; border-radius: 0; }
 :root[data-theme="bauhaus"] #ptr { background: var(--schwarz); border-color: transparent; border-radius: 0; }
 :root[data-theme="bauhaus"] #splash { background: var(--creme); color: var(--schwarz); }
@@ -617,7 +621,7 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
    Farben je Wetter: kh/kt Himmel oben/unten, kr Strahlen, kp Planet, kg Gradnetz, ks Sterne. */
 @font-face { font-family: "Russo One"; src: url("russo-one.woff2") format("woff2"); font-display: swap; }
 :root[data-theme="kosmos"] {
-  color-scheme: dark; --creme: #efe2c4; --schwarz: #1a1d2e; --rot: #c8242b; --gelb: #e3a83b; --blau: #1f4f8a;
+  color-scheme: dark; --creme: #efe2c4; --schwarz: #1a1d2e; --rot: #c0212a; --gelb: #e3a83b; --blau: #1f4f8a;
   --ink: var(--creme); --soft: rgba(239,226,196,.7); --panel: #3f5737; --line: rgba(239,226,196,.14);
   --accent: #e0782c; --wet: #7fb4ff; --glass-edge: transparent; --lift: rgba(255,255,255,.06);
   --kosmo: "Russo One", "Arial Black", Impact, sans-serif;
@@ -739,13 +743,31 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 :root[data-theme="kosmos"] .day .n small { font-family: var(--body); font-size: 13px; letter-spacing: 0; } :root[data-theme="kosmos"] .day .p { font-size: 13px; }
 :root[data-theme="kosmos"] .tile .k, :root[data-theme="kosmos"] .detail .tile .k { font-size: 13px; }
 :root[data-theme="kosmos"] .detail .tile .k { font-size: 12.5px; letter-spacing: -.015em; }   /* "Niederschlag" passt in die schmale Kachel */
-:root[data-theme="bauhaus"] .hour .w.stark { color: #8f4a00 !important; }   /* Gelb ist auf Papier nicht lesbar */
+:root[data-theme="bauhaus"] .hour .w.stark { color: #7a3c00 !important; }   /* Gelb ist auf Papier nicht lesbar */
+:root[data-theme="bauhaus"] .hour .r, :root[data-theme="bauhaus"] .day .p { color: #214a57; }
 :root[data-theme="kosmos"] .card .note, :root[data-theme="kosmos"] .messkopf, :root[data-theme="kosmos"] .legend.klein, :root[data-theme="kosmos"] .astro .mond b, :root[data-theme="kosmos"] .mess,
 :root[data-theme="kosmos"] .thema > span small, :root[data-theme="kosmos"] .catmode label small { font-size: 13.5px; }
 :root[data-theme="kosmos"] .chart text.klein { font-size: 11.5px; opacity: 1; }
 :root[data-theme="kosmos"] .hero .loc .alter { color: rgba(26,29,46,.88); }
 :root[data-theme="kosmos"] .hero .range span, :root[data-theme="kosmos"] .mess { color: rgba(243,234,212,.94); }
 :root[data-theme="kosmos"].veraltet .hero .loc .alter { color: #7a1015; }
+/* ---------- Lesbarkeit: Text mindestens 4,5 zu 1 (WCAG 2.2 AA), gemessen in allen 14 Wetterlagen ----------
+   Klassisch und Modern bekommen unter Stunden, Tagen und Kacheln einen ruhigeren, dunkleren Grund, die Farbe des Wetters bleibt als Schimmer. */
+:root:not([data-theme]) .hours { background: rgba(4,12,30,.38); }
+:root:not([data-theme]) .tile { background: rgba(4,12,30,.26); }
+:root:not([data-theme]) .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root:not([data-theme]) .hour.now { background: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)), linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root:not([data-theme]) .dayrow { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(4,12,30,.3); }
+:root:not([data-theme]) .dayrow.open { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .45)), rgba(var(--tint), calc(var(--ta) * .12)) 72%, rgba(var(--tint), 0)), rgba(4,12,30,.38); }
+:root[data-theme="modern"] .hour { background: linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .75)), rgba(var(--tint), calc(var(--ta) * .2))); }
+:root[data-theme="modern"] .hour.now { background: linear-gradient(rgba(255,255,255,.13), rgba(255,255,255,.13)), linear-gradient(180deg, rgba(var(--tint), calc(var(--ta) * .6)), rgba(var(--tint), calc(var(--ta) * .15))); }
+:root[data-theme="modern"] .hour .r { color: #b8e0ff; }
+:root[data-theme="modern"] .dayrow.open { background: linear-gradient(90deg, rgba(var(--tint), calc(var(--ta) * .55)), rgba(var(--tint), calc(var(--ta) * .15)) 72%, rgba(var(--tint), 0)), rgba(255,255,255,.1); }
+/* Kosmos: Messstation auf demselben dunklen Schild wie die Zeile darueber, Fusszeile voll deckend, Gradzeichen vor der grossen Sonne mit Kontur */
+:root[data-theme="kosmos"] .mess { line-height: 24px; margin-top: 5px; }
+:root[data-theme="kosmos"] .mess .schild { background: rgba(10,14,32,.55); padding: 3px 12px; }
+:root[data-theme="kosmos"] footer, :root[data-theme="kosmos"] .place, :root[data-theme="kosmos"] .place .ort, :root[data-theme="kosmos"] .place .stand { color: var(--creme); }
+:root[data-theme="kosmos"][data-sky="hitze"] .hero .temp sup { -webkit-text-stroke: 5px var(--schwarz); paint-order: stroke fill; }
 </style>
 </head>
 <body>
@@ -809,11 +831,22 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
   <footer id="fuss"></footer>
 </main>
 
-<script src="daten.js?v=202612212231"></script>
-<script src="gigio.js?v=202612212231"></script>
 <script>
-const VERSION = "202612212231";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.125";                                  // wird von bump.sh hochgezaehlt
+// Faellt daten.js aus oder haengt es, laeuft weiter unten nichts mehr. Deshalb schon hier: nach 10 Sekunden ein Hinweis, der Knopf laedt die Seite neu.
+function dauertLange() {
+  if (!document.documentElement.classList.contains("leer")) return;
+  document.getElementById("splashText").textContent = "Das dauert länger als sonst …"; document.getElementById("splash").classList.add("langsam");
+}
+let langsam = setTimeout(dauertLange, 10000);
+document.getElementById("splashBtn").onclick = () => {      // Skript am Zwischenspeicher des Browsers vorbei holen, hoechstens 3 Sekunden, dann neu laden
+  document.getElementById("splashText").textContent = "Wetter wird geladen …";
+  Promise.race([fetch(document.querySelector("script[src^=daten]").src, { cache: "reload" }), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(() => location.reload());
+};
+</script>
+<script src="daten.js?v=202612231634"></script>
+<script>
+const VERSION = "202612231634";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.126";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -822,6 +855,14 @@ const grad = n => zahl(n) + "°";
 // Text aus fremden Quellen (Ortsnamen von OpenStreetMap, Stationsnamen) nie als HTML einsetzen
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const hh = iso => +iso.slice(11, 13);
+const BEREIT = typeof Wetter !== "undefined";            // false, wenn daten.js nicht geladen werden konnte
+// Gigios Skript kommt erst, wenn er eingeschaltet ist: so kann es den Start der App nie aufhalten
+const GIGIO_JS = "gigio.js?v=202612231634", gigio = f => { if (typeof Gigio !== "undefined") f(Gigio); };
+let gigioP = null, katzenWetter = "regen";
+const gigioHolen = () => gigioP ??= new Promise((ja, nein) => {
+  const s = document.createElement("script"); s.src = GIGIO_JS; s.onload = ja;
+  s.onerror = () => { gigioP = null; s.remove(); nein(new Error("gigio.js")); }; document.head.append(s);
+});
 const TAG_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 // Kurze Uebergaenge, rund 0,2 Sekunden; bei "Bewegung reduzieren" (iOS) keine
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)"), SANFT = "cubic-bezier(.2,.8,.2,1)";
@@ -915,7 +956,7 @@ function tempFarbe(t) {
 const risikoWort = p => p == null ? "?" : p >= 80 ? "sehr hoch" : p >= 50 ? "hoch" : p >= 20 ? "mittel" : "gering";
 const ART_NAME = { regen: "Regen", schnee: "Schnee", schneeregen: "Schneeregen" };
 const schneeGrenze = m => m < 200 ? `<span class="klein">bis in tiefe Lagen</span>` : m;
-const boeFarbe = b => b >= 80 ? "#ff5e57" : b >= 60 ? "#ff9f43" : b >= 40 ? "#ffd24d" : "";
+const boeFarbe = b => b >= 80 ? "#ff9c94" : b >= 60 ? "#ff9f43" : b >= 40 ? "#ffd24d" : "";
 let leisteNr = 0;
 // Stundenleiste: die Temperaturen sitzen auf einer durchgehenden Kurve, darunter Regen und Boeen
 function leiste(st, labelFn, clsFn = () => "") {
@@ -1114,8 +1155,15 @@ let DATA = null, DEMO = false, look = "", nachtOverride = null, openDay = null;
 // Mehrere Aufrufe kurz hintereinander werden zu einem Aufbau im naechsten Bild zusammengefasst
 let renderPlan = 0;
 function render() { if (!renderPlan) renderPlan = requestAnimationFrame(() => { renderPlan = 0; if (DATA) renderJetzt(); }); }
+// Kein brauchbarer Stand: Startbild mit Hinweis und Knopf
+const ABGELAUFEN = "Die gespeicherte Vorhersage ist abgelaufen. Für eine neue braucht es Internet.";
+function leerBild(text) {
+  DATA = null; clearTimeout(langsam); document.documentElement.classList.add("leer"); $("splashText").textContent = text;
+  $("splash").classList.remove("weg", "langsam"); $("splash").classList.add("fehler");
+}
 function renderJetzt() {
   if (renderPlan) { cancelAnimationFrame(renderPlan); renderPlan = 0; }
+  if (!DEMO && Wetter.abgelaufen(DATA)) return leerBild(ABGELAUFEN);
   if (!DEMO) Wetter.nachziehen(DATA);                  // aelterer Stand: vergangene Stunden weglassen, "Jetzt" ist wirklich jetzt
   const d = DATA, ch = look || d.charakter, nacht = nachtOverride === null ? d.nacht : nachtOverride;
   document.documentElement.dataset.sky = skyFor(ch, nacht);
@@ -1130,7 +1178,7 @@ function renderJetzt() {
     <p class="hinweis">${GRUND[d.standortFehler] ?? GRUND[1]} ${d.standortAlt ? "Gezeigt wird der zuletzt bekannte Standort." : "Gezeigt wird 1010 Wien."}${d.standortFehler === 1 ? " Am iPhone unter Settings > Privacy & Security > Location Services > Safari Websites auf \"While Using the App\" stellen." : ""}</p>`;
   const sb = $("standortBtn"); if (sb) sb.onclick = () => {
     sb.disabled = true; sb.textContent = "Standort wird abgefragt …";
-    navigator.geolocation?.getCurrentPosition(() => { zuletzt = 0; load(true); }, () => { sb.disabled = false; sb.textContent = "Meinen Standort verwenden"; }, { timeout: 15000 });
+    navigator.geolocation?.getCurrentPosition(() => load(true), () => { sb.disabled = false; sb.textContent = "Meinen Standort verwenden"; }, { timeout: 15000 });
   };
   const veraltet = !DEMO && alt > 45;
   $("stale").hidden = true; document.documentElement.classList.toggle("veraltet", !!veraltet);
@@ -1139,7 +1187,8 @@ function renderJetzt() {
   const hinweis = d.ersatz === "alt" ? `GeoSphere gerade nicht erreichbar, Vorhersage von ${d.geoStand.slice(11, 16)} Uhr`
     : d.ersatz === "openmeteo" ? "GeoSphere nicht erreichbar, Ersatzdaten von Open-Meteo"
     : d.ersatz === "wien" ? "Genaue Vorhersage gerade nicht erreichbar, Werte für Wien Innere Stadt" : "";
-  $("mess").innerHTML = [mess ? `Nächste Messstation: ${esc(mess.station)}, ${de(mess.km)} km entfernt, ${mess.zeit.slice(11, 16)} Uhr` : "", hinweis ? `<span class="ersatz">${hinweis}</span>` : ""].filter(Boolean).join("<br>");
+  const zeilen = [mess ? `Nächste Messstation: <span class="ganz">${esc(mess.station)},</span> <span class="ganz">${de(mess.km)} km entfernt, ${mess.zeit.slice(11, 16)} Uhr</span>` : "", hinweis ? `<span class="ersatz">${hinweis}</span>` : ""].filter(Boolean);
+  $("mess").innerHTML = zeilen.length ? `<span class="schild">${zeilen.join("<br>")}</span>` : "";
   document.documentElement.classList.remove("leer"); $("splash").classList.add("weg");
   const naechste = d.stunden.slice(0, 12), nass = naechste.find(s => s.regen >= 0.1);
   $("icon").innerHTML = icon(nass ? nass.symbol : d.jetzt.symbol, nass ? nass.nacht : d.nacht);
@@ -1181,8 +1230,7 @@ function renderJetzt() {
   $("fuss").innerHTML = `Daten: ${d.quellen.join(", ")}${d.standortFrei || d.gewaehlt ? ", Ortsname © OpenStreetMap" : ""}.` + (d.modelllauf ? ` Modelllauf ${new Date(d.modelllauf).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr.` : "");
   $("fuss").innerHTML += `<div class="version">GigioWetter Version ${NUMMER} vom ${VERSION.slice(6, 8)}.${VERSION.slice(4, 6)}.${VERSION.slice(0, 4)}, ${VERSION.slice(8, 10)}:${VERSION.slice(10, 12)} Uhr</div>`;
   const wl = nacht ? "nacht" : ["sonnig", "heiter", "hitze", "frost"].includes(ch) ? "sonne" : ch === "sturm" ? "wind" : "regen";
-  Gigio.setWeather(wl);
-  Gigio.neu();
+  katzenWetter = wl; gigio(g => { g.setWeather(wl); g.neu(); });
   const lk = $("looks");
   if (lk) lk.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -1191,7 +1239,7 @@ function renderJetzt() {
   };
 }
 
-let laedt = false, zuletzt = 0;
+let laedt = false, zuletzt = 0;                          // zuletzt: Beginn des letzten Ladens
 const NADEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>`;
 function zeigeAlter() {
   if (WECHSEL && wechselFehler) { $("loc").innerHTML = `<span class="name">${esc(WECHSEL)} · nicht erreichbar, tippen zum Ändern</span>`; return; }
@@ -1199,29 +1247,36 @@ function zeigeAlter() {
   if (!DATA) return;
   const min = Math.max(0, Math.round((Date.now() - new Date(DATA.stand).getTime()) / 60000));
   document.documentElement.classList.toggle("veraltet", !DEMO && min > 45);
-  const alter = laedt && (min >= 1 || DATA.vorlaeufig) ? "wird aktualisiert …" : min < 1 ? "gerade aktualisiert" : min < 60 ? `vor ${min} min aktualisiert` : `vor ${Math.round(min / 60)} h aktualisiert`;
+  const alter = laedt && (min >= 1 || DATA.vorlaeufig) ? "wird aktualisiert …" : min < 1 ? "gerade aktualisiert" : min < 60 ? `vor ${min} min aktualisiert`
+    : min < 48 * 60 ? `vor ${Math.round(min / 60)} h aktualisiert` : `vor ${Math.round(min / 1440)} Tagen aktualisiert`;
   $("loc").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.4a6.5 6.5 0 0 1 13 0C18.500 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg><span class="name">${esc(DATA.ort)}</span><span class="alter">· ${alter}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 setInterval(zeigeAlter, 30000);
 const lese = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const schreibe = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let ORTWAHL = lese("ortwahl", null), ORTE = lese("orte", []);
-let ladeNr = 0, WECHSEL = null, wechselAlt = false, wechselFehler = false, nochmalT = 0;
+let ladeNr = 0, WECHSEL = null, wechselAlt = false, wechselFehler = false;
+// Nach einem Fehlschlag in wachsenden Abstaenden neu versuchen: 1, 2, 4, 8, dann alle 15 Minuten. Sonst waere das Stundenlimit von GeoSphere rasch verbraucht.
+let fehlNr = 0, warteBis = 0;
+function versuch(ok) { if (ok) fehlNr = warteBis = 0; else warteBis = Date.now() + Math.min(15, 2 ** fehlNr++) * 60000; }
 const ortKey = o => o ? `letzte:${o.lat.toFixed(3)},${o.lon.toFixed(3)}` : "letzte:gps";
 function fertigGeladen() { WECHSEL = null; wechselFehler = false; document.documentElement.classList.remove("wechsel"); }
 async function load(neuStart = false) {
+  if (!BEREIT) return leerBild("Die App wurde nicht vollständig geladen.");
   if (laedt && !neuStart) return;
-  laedt = true; wechselFehler = false; const nr = ++ladeNr, wahl = ORTWAHL; zeigeAlter();
+  laedt = true; wechselFehler = false; zuletzt = Date.now(); const nr = ++ladeNr, wahl = ORTWAHL; zeigeAlter();
   let neu = null;
   try { neu = await Promise.race([Wetter.laden(wahl), new Promise((_, nein) => setTimeout(() => nein(new Error("zeit")), 40000))]); } catch (e) {}
   if (nr !== ladeNr) return;                           // inzwischen wurde ein anderer Ort gewaehlt
+  // Ohne Netz kaeme nur dieselbe Vorhersage noch einmal: dann bleibt der bisherige Stand, er hat auch Messwert, Luft und Pollen
+  if (neu?.nichtsNeues && DATA && (!WECHSEL || wechselAlt) && new Date(DATA.stand) >= new Date(neu.stand)) neu = null;
   laedt = !!neu?.genau;                               // bei der Vorab-Vorhersage fuer Wien laeuft die genaue noch
+  if (!laedt) versuch(neu && !neu.ersatz);
   const merke = () => { schreibe("letzte", DATA); schreibe(ortKey(wahl), DATA); };
   const nachher = x => {
     x.spaeter?.then(() => { if (DATA === x) { merke(); render(); } });      // Messwerte nachreichen
     x.nameP?.then(() => { if (DATA === x) { merke(); render(); } });        // Ortsname kam spaeter
     x.standortNeu?.then(weg => { if (weg && DATA === x && !ORTWAHL) load(true); });   // deutlich anderswo: mit neuem Standort laden
-    clearTimeout(nochmalT); if (x.ersatz) nochmalT = setTimeout(() => { if (DATA === x && !document.hidden) load(); }, 60000);   // GeoSphere bald noch einmal versuchen
   };
   // Beim Aktualisieren nicht kurz auf die Vorab-Vorhersage fuer Wien springen, wenn schon eine genaue fuer hier zu sehen ist:
   // die bleibt stehen ("wird aktualisiert"), bis die neue genaue da ist. Sonst wuerden Werte und Himmel hin und her springen.
@@ -1230,16 +1285,16 @@ async function load(neuStart = false) {
     fertigGeladen(); render();
     return neu.genau.then(g => {                        // load() endet erst damit: der Kreis beim Herunterziehen dreht bis hierher
       if (nr !== ladeNr) return;
-      laedt = false;
-      if (g) { DATA = g; zuletzt = Date.now(); merke(); nachher(g); }    // sonst bleibt die bisherige genaue Vorhersage stehen
+      laedt = false; versuch(!!g);
+      if (g) { DATA = g; merke(); nachher(g); }        // sonst bleibt die bisherige genaue Vorhersage stehen
       render();
     });
   }
   if (neu) {
-    DATA = neu; zuletzt = Date.now(); merke(); fertigGeladen(); nachher(neu);
+    DATA = neu; merke(); fertigGeladen(); nachher(neu);
     neu.genau?.then(g => {                              // genaue Vorhersage fuer den Standort ist da
       if (nr !== ladeNr) return;
-      laedt = false;
+      laedt = false; versuch(!!g);
       if (DATA === neu) { if (g) DATA = g; else neu.ersatz = "wien"; merke(); nachher(DATA); }
       render();
     });
@@ -1247,10 +1302,12 @@ async function load(neuStart = false) {
   } else if (WECHSEL) {                                // neuer Ort nicht erreichbar: ehrlich sagen, alten Stand nicht als neuen ausgeben
     wechselFehler = true; zeigeAlter(); return;          // frisch() versucht es jede Minute und bei neuem Netz wieder
   } else if (!DATA) DATA = lese("letzte", null);
-  if (!DATA) { $("splash").classList.add("fehler"); $("splashText").textContent = "Keine Wetterdaten erreichbar."; return; }
+  if (!DATA) return leerBild("Keine Wetterdaten erreichbar.");
   render();
 }
-$("splashBtn").onclick = () => { $("splash").classList.remove("fehler"); $("splashText").textContent = "Wetter wird geladen …"; load(); };
+if (BEREIT) $("splashBtn").onclick = () => {             // sonst laedt der Knopf die ganze Seite neu
+  $("splash").classList.remove("fehler", "langsam"); $("splashText").textContent = "Wetter wird geladen …"; clearTimeout(langsam); langsam = setTimeout(dauertLange, 10000); load(true);
+};
 
 /* ---------- Ort wählen ---------- */
 const gleich = (a, b) => a && b && Math.abs(a.lat - b.lat) < .002 && Math.abs(a.lon - b.lon) < .002;
@@ -1263,7 +1320,7 @@ function orteZeichnen() {
 }
 function waehle(o, offen) {
   ORTWAHL = o; schreibe("ortwahl", o); if (!offen) blattZu();
-  WECHSEL = o ? o.name : "Aktueller Standort"; zuletzt = 0; scrollTo(0, 0);
+  WECHSEL = o ? o.name : "Aktueller Standort"; scrollTo(0, 0);
   const alt = lese(ortKey(o), null);                    // letzter bekannter Stand dieses Orts, sofort zeigen
   wechselAlt = !!(alt && Date.now() - new Date(alt.stand).getTime() < 6 * 36e5);
   if (wechselAlt) { DATA = alt; document.documentElement.classList.remove("wechsel"); render(); }
@@ -1500,12 +1557,12 @@ size();
 // Beim Start sofort den letzten Stand zeigen (der des gewaehlten Orts, wenn er juenger als 12 Stunden ist), ein einziger Aufbau.
 // Frische Daten kommen im Hintergrund.
 { const c = lese(ortKey(ORTWAHL), null), l = c && c.stand && Date.now() - new Date(c.stand).getTime() < 12 * 36e5 ? c : lese("letzte", null);
-  if (l && l.stand) { DATA = l; laedt = true; try { renderJetzt(); } catch (e) {} laedt = false; } }
+  if (BEREIT && l && l.stand && !Wetter.abgelaufen(l)) { DATA = l; laedt = true; try { renderJetzt(); } catch (e) {} laedt = false; } }
 // Tag aufklappen: nur die betroffene Karte neu bauen, die Stundenstreifen bleiben, wo sie sind
 function ersetze(k, f) {
   const alt = document.querySelector(`[data-karte="${k}"]`), html = alt && DATA ? f(DATA) : "";
   if (!html) return render();
-  alt.outerHTML = html; ableseBinden(); Gigio.neu();
+  alt.outerHTML = html; ableseBinden(); gigio(g => g.neu());
   return document.querySelector(`[data-karte="${k}"]`);
 }
 // Auf- oder zuklappen: Hoehe, Abstand oben und Deckkraft zwischen 0 und dem echten Wert
@@ -1529,15 +1586,15 @@ function tagUmschalten(knopf) {
   if (!reihe || !w) { openDay = openDay === datum ? null : datum; return ersetze("woche", cardWoche); }
   reihe.parentElement.querySelectorAll(".dayrow.open").forEach(r => {
     r.classList.remove("open"); r.querySelector(".day").setAttribute("aria-expanded", "false");
-    r.querySelectorAll(".detail").forEach(det => klappe(det, false, () => { det.remove(); Gigio.neu(); }));
+    r.querySelectorAll(".detail").forEach(det => klappe(det, false, () => { det.remove(); gigio(g => g.neu()); }));
   });
   if (openDay === datum) { openDay = null; return; }
   openDay = datum;
   reihe.classList.add("open"); knopf.setAttribute("aria-expanded", "true");
   const noch = reihe.querySelector(".detail");                          // vom Zuklappen eben noch da: umkehren statt neu
-  if (noch) return klappe(noch, true, () => Gigio.neu());
+  if (noch) return klappe(noch, true, () => gigio(g => g.neu()));
   reihe.insertAdjacentHTML("beforeend", tagDetail(DATA, w)); ableseBinden();
-  klappe(reihe.lastElementChild, true, () => Gigio.neu());
+  klappe(reihe.lastElementChild, true, () => gigio(g => g.neu()));
 }
 $("cards").addEventListener("click", e => {
   const tag = e.target.closest(".day[data-day]");
@@ -1547,13 +1604,15 @@ load();
 // Automatisch neu laden, sobald die Daten aelter als 15 Minuten sind. iOS haelt Zeitgeber im Hintergrund an,
 // deshalb wird zusaetzlich beim Zurueckkehren in die App, beim Fokus und wenn das Netz wieder da ist geprueft.
 const FRISCH = 15 * 60 * 1000;
-function frisch() {
+function frisch(e) {
   if (document.hidden) return;
+  if (e?.type === "online") fehlNr = warteBis = 0;       // Netz wieder da: sofort
+  if (Date.now() < warteBis && (!e || Date.now() - zuletzt < 30000)) return;   // im Takt erst nach der Wartezeit, beim Zurueckkehren in die App gleich
   if (WECHSEL) { if (wechselFehler) load(); return; }
   const stand = DATA && DATA.stand ? new Date(DATA.stand).getTime() : 0;
-  if (Date.now() - stand > FRISCH) load();
+  if (DATA?.ersatz || Date.now() - stand > FRISCH) load();
 }
-setInterval(frisch, 60 * 1000);
+setInterval(() => frisch(), 60 * 1000);
 document.addEventListener("visibilitychange", frisch);
 addEventListener("pageshow", frisch);
 addEventListener("focus", frisch);
@@ -1644,11 +1703,13 @@ function katze(an, spaeter = false) {
   const diff = schalter.getBoundingClientRect().top - vorher;
   if (diff) window.scrollBy(0, diff);
   try { localStorage.setItem("katzenmodus", an ? "1" : "0"); } catch (e) {}
-  if (an) setTimeout(() => requestAnimationFrame(() => Gigio.an()), spaeter ? 1200 : 0); else Gigio.aus();
+  if (!an) return gigio(g => g.aus());
+  gigioHolen().then(() => setTimeout(() => requestAnimationFrame(() => { if (schalter.checked) { Gigio.setWeather(katzenWetter); Gigio.an(); } }), spaeter ? 1200 : 0))
+    .catch(() => { schalter.checked = false; document.documentElement.classList.remove("cat-on"); });   // nicht ladbar: Schalter geht zurueck, beim naechsten Start noch einmal
 }
 try { schalter.checked = localStorage.getItem("katzenmodus") === "1"; } catch (e) {}
 schalter.addEventListener("change", () => katze(schalter.checked));
-$("feedbtn").addEventListener("click", () => Gigio.do("feed"));
+$("feedbtn").addEventListener("click", () => gigio(g => g.do("feed")));
 katze(schalter.checked, true);
 </script>
 </body>
