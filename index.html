@@ -703,8 +703,8 @@ html.cat-on .hero .loc { position: absolute; top: 4px; left: 0; right: 0; margin
 #kopfleiste { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; border: 0; cursor: pointer;
   padding: calc(env(safe-area-inset-top, 0px) + 4px) 16px 4px; min-height: calc(env(safe-area-inset-top, 0px) + 44px); font: inherit; font-size: 16px; font-weight: 600; color: var(--ink);
   background: color-mix(in srgb, var(--sky-a) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); border-bottom: .5px solid var(--line);
-  opacity: 0; transform: translateY(-100%); visibility: hidden; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s, visibility 0s .24s; -webkit-tap-highlight-color: transparent; }
-#kopfleiste.an { opacity: 1; transform: none; visibility: visible; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  opacity: 0; transform: translateY(-14px); visibility: hidden; transition: transform .4s ease-in-out, opacity .4s ease-in-out, visibility 0s .4s; -webkit-tap-highlight-color: transparent; }
+#kopfleiste.an { opacity: 1; transform: none; visibility: visible; transition: transform .55s ease-in-out, opacity .55s ease-in-out; }   /* sanft einblenden statt hereinfahren */
 #kopfleiste .kname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #kopfleiste .kicon svg { display: block; width: 26px; height: 26px; }
 #kopfleiste .ktemp { font-variant-numeric: tabular-nums; }
@@ -843,10 +843,10 @@ document.getElementById("splashBtn").onclick = () => {      // Skript am Zwische
   Promise.race([fetch(document.querySelector("script[src^=daten]").src, { cache: "reload" }), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(() => location.reload());
 };
 </script>
-<script src="daten.js?v=202612231634"></script>
+<script src="daten.js?v=202612271450"></script>
 <script>
-const VERSION = "202612231634";                        // ganz oben, weil render() sie schon beim Start braucht
-const NUMMER = "1.126";                                  // wird von bump.sh hochgezaehlt
+const VERSION = "202612271450";                        // ganz oben, weil render() sie schon beim Start braucht
+const NUMMER = "1.127";                                  // wird von bump.sh hochgezaehlt
 "use strict";
 const $ = id => document.getElementById(id);
 const de = n => String(n).replace(".", ",");
@@ -857,7 +857,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const hh = iso => +iso.slice(11, 13);
 const BEREIT = typeof Wetter !== "undefined";            // false, wenn daten.js nicht geladen werden konnte
 // Gigios Skript kommt erst, wenn er eingeschaltet ist: so kann es den Start der App nie aufhalten
-const GIGIO_JS = "gigio.js?v=202612231634", gigio = f => { if (typeof Gigio !== "undefined") f(Gigio); };
+const GIGIO_JS = "gigio.js?v=202612271450", gigio = f => { if (typeof Gigio !== "undefined") f(Gigio); };
 let gigioP = null, katzenWetter = "regen";
 const gigioHolen = () => gigioP ??= new Promise((ja, nein) => {
   const s = document.createElement("script"); s.src = GIGIO_JS; s.onload = ja;
